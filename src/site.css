@@ -141,11 +141,14 @@ body.menu-open .top { background: var(--alke-ink); }
   .hero { min-height: 700px; }
   .hero-grid {
     grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-    grid-template-areas: "head ." "act kedo";
-    column-gap: 40px; padding-top: 56px; padding-bottom: 48px; align-items: end;
+    grid-template-areas: "head kedo" "act kedo";
+    grid-template-rows: auto 1fr;
+    column-gap: 40px; padding-top: 56px; padding-bottom: 48px; align-items: start;
   }
   .hero-grid::before { display: none; }
-  .hero-kedo { width: 420px; max-width: 100%; justify-self: end; margin: 0; }
+  /* The symbol sits at the top of the right column (drawn on the canvas, src/main.js) and Kedo's card
+     overlaps its foot, so both are in the first view whatever the left column's height. */
+  .hero-kedo { width: 420px; max-width: 100%; justify-self: end; align-self: start; margin: clamp(280px, 27vw, 380px) 0 0; }
   .hero-act .strip { order: 0; margin-top: 28px; }
   .hero-act .join { margin-top: 28px; }
   .hero-head .lede { font-size: 19px; max-width: 560px; }
