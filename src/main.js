@@ -1,5 +1,6 @@
+import "./tokens.css";
 import "./site.css";
-import { drawPhone, PHC } from "./phones.js";
+import { mountLattice } from "./vendor/lattice.js";
 
 /* ============ ALKÉ Network site ============
    alke.network is the welcome page for the ALKÉ web app. A visitor enters
@@ -8,6 +9,7 @@ import { drawPhone, PHC } from "./phones.js";
 
 const APP = (import.meta.env.VITE_APP_URL || "https://app.alke.network").replace(/\/$/, "");
 const INVITE_KEY = "alke.invite";
+const RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /* ---------- Invites ----------
    Members share alke.network/join/CODE (older links: ?invite=CODE or ?ref=CODE).
@@ -43,13 +45,13 @@ if (invite) {
 /* Live global activity stays hidden until we switch it on (VITE_SHOW_LIVE=1). */
 if (import.meta.env.VITE_SHOW_LIVE === "1") document.getElementById("live")?.removeAttribute("hidden");
 
-/* App links (Log In) follow VITE_APP_URL so a local preview opens the local app. */
 /* ---------- Returning members ----------
    While a member is signed in on the app, it sets alke_member (first name
    only, no email or token) on .alke.network. Then the join forms turn into
-   "Welcome back" with one tap into the app, and Log In says Open app.
-   "Not you?" brings the form back. Without the cookie, the last email typed
-   on this device is filled in, so nobody types it twice. */
+   "Welcome back" with one tap into the app, Log in says Open app, and the
+   header's Open ALKÉ goes to the app instead of its sign-in. "Not you?"
+   brings the form back. Without the cookie, the last email typed on this
+   device is filled in, so nobody types it twice. */
 const LAST_EMAIL = "alke.lastEmail";
 const memberName = (() => {
   const m = document.cookie.match(/(?:^|;\s*)alke_member=([^;]*)/);
@@ -59,13 +61,12 @@ const memberName = (() => {
 const lastEmail = { get() { try { return localStorage.getItem(LAST_EMAIL) || ""; } catch { return ""; } }, set(v) { try { localStorage.setItem(LAST_EMAIL, v); } catch { /* private mode */ } } };
 
 if (memberName) {
+  document.querySelectorAll("a[data-app-member]").forEach((a) => { a.dataset.app = a.dataset.appMember; });
   document.querySelectorAll("a[data-app='/sign-in']").forEach((a) => { a.dataset.app = "/"; a.textContent = "Open app"; });
   document.querySelectorAll(".invited").forEach((p) => { p.hidden = true; });
-  // The header's Join Free becomes Open ALKÉ, straight into the app.
-  document.querySelectorAll(".nav-cta a.btn.primary[href='#join']").forEach((a) => { a.removeAttribute("href"); a.dataset.app = "/"; a.textContent = "Open ALKÉ"; });
   document.querySelectorAll("form.join").forEach((form) => {
     const card = document.createElement("div");
-    card.className = "welcome-back";
+    card.className = "alke-card alke-card--value welcome-back";
     const hi = document.createElement("p");
     hi.className = "wb-hi";
     hi.append("Welcome back, ");
@@ -78,9 +79,9 @@ if (memberName) {
     const acts = document.createElement("div");
     acts.className = "wb-acts";
     const open = document.createElement("a");
-    open.className = "btn primary";
+    open.className = "alke-btn alke-btn--primary alke-btn--lg";
     open.href = APP + "/";
-    open.innerHTML = 'Open ALKÉ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    open.textContent = "Open ALKÉ →";
     const not = document.createElement("button");
     not.type = "button";
     not.className = "wb-not";
@@ -100,6 +101,7 @@ if (memberName) {
   if (last) document.querySelectorAll("form.join input[type=email]").forEach((i) => { if (!i.value) i.value = last; });
 }
 
+/* App links follow VITE_APP_URL so a local preview opens the local app. */
 document.querySelectorAll("a[data-app]").forEach((a) => { a.href = APP + a.dataset.app; });
 
 /* ---------- Join forms ----------
@@ -109,21 +111,23 @@ document.querySelectorAll("a[data-app]").forEach((a) => { a.href = APP + a.datas
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 document.querySelectorAll("form.join").forEach((form) => {
   const input = form.querySelector("input[type=email]"), msg = form.querySelector(".join-msg");
+  msg.id = msg.id || "msg-" + input.id;
   const say = (text, err) => { msg.className = "join-msg" + (err ? " err" : ""); msg.textContent = text; };
   input.addEventListener("input", () => {
-    if (input.getAttribute("aria-invalid") === "true" && EMAIL.test(input.value.trim())) { input.removeAttribute("aria-invalid"); say(""); }
+    if (input.getAttribute("aria-invalid") === "true" && EMAIL.test(input.value.trim())) { input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); say(""); }
   });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const v = input.value.trim();
     if (!EMAIL.test(v)) {
       input.setAttribute("aria-invalid", "true");
-      input.setAttribute("aria-describedby", msg.id || (msg.id = "msg-" + input.id));
+      input.setAttribute("aria-describedby", msg.id);
       say("Enter your email address, like name@example.com.", true);
       input.focus();
       return;
     }
     input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
     lastEmail.set(v);
     const hand = new URLSearchParams({ email: v });
     if (invite) hand.set("invite", invite);
@@ -134,122 +138,100 @@ document.querySelectorAll("form.join").forEach((form) => {
   });
 });
 
-/* ---------- Phones ----------
-   Drawn stand-ins of the app screens. Put a real screenshot path in a canvas's
-   data-src (hero back phone: data-src-back) and it replaces the drawing.
-   data-phone="hero" draws the pair; any other value draws one phone. */
-const RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const shots = {};
-function shot(src, again) {
-  if (!src) return null;
-  const s = shots[src];
-  if (s && s !== "loading") return s;
-  if (!s) {
-    shots[src] = "loading";
-    const im = new Image();
-    im.onload = () => { im._id = src; shots[src] = im; again(); };
-    im.onerror = () => { delete shots[src]; console.info("ALKÉ site: screenshot not found:", src); };
-    im.src = src;
-  }
-  return null;
-}
-function fit(cv) {
-  const r = cv.getBoundingClientRect();
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
-  if (cv.width !== w) cv.width = w;
-  if (cv.height !== h) cv.height = h;
-  const c = cv.getContext("2d");
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.clearRect(0, 0, r.width, r.height);
-  return { c, W: r.width, H: r.height };
-}
-/* The countdown to the next daily session ticks while the page is open. */
-const t0 = performance.now();
-function sessionAnim() {
-  if (RM) return null;
-  const e = (performance.now() - t0) / 1000;
-  return { phase: "active", ring: 0.035 + e / 86400, timer: Math.max(0, 86379 - e), tap: 0 };
-}
-/* Glows stay inside the canvas so no edge ever shows. */
-function softGlow(c, cx, cy, r, a) {
-  if (r <= 0) return;
-  const g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
-  g.addColorStop(0, "rgba(107,72,255," + (0.5 * a) + ")");
-  g.addColorStop(0.5, "rgba(94,58,255," + (0.16 * a) + ")");
-  g.addColorStop(1, "rgba(94,58,255,0)");
-  c.fillStyle = g;
-  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-}
-function floorGlow(c, cx, y, rx, a) {
-  if (rx <= 0) return;
-  c.save();
-  c.translate(cx, y); c.scale(1, 0.17);
-  const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
-  g.addColorStop(0, "rgba(156,134,255," + (0.85 * a) + ")");
-  g.addColorStop(0.3, "rgba(94,58,255," + (0.4 * a) + ")");
-  g.addColorStop(1, "rgba(94,58,255,0)");
-  c.fillStyle = g;
-  c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
-  c.restore();
-}
-function glowFor(c, W, H, cx, cy, h, a) {
-  softGlow(c, cx, cy, Math.min(cx, W - cx, cy, H - cy, h * 0.75), a);
-  floorGlow(c, cx, cy + h * 0.475, Math.min(cx, W - cx, h * 0.55), a);
-}
-const animated = (cv) => !RM && (cv.dataset.phone === "hero" ? !cv.dataset.srcBack : cv.dataset.phone === "mining" && !cv.dataset.src);
-function draw(cv) {
-  const kind = cv.dataset.phone;
-  const { c, W, H } = fit(cv);
-  if (W < 20 || H < 20) return;
-  const again = () => draw(cv);
-  try {
-    if (kind === "hero") {
-      const h = Math.min(H * 0.84, W * 1.62);
-      const back = shot(cv.dataset.srcBack, again), front = shot(cv.dataset.src, again);
-      glowFor(c, W, H, W * 0.33, H * 0.44, h * 0.8, 0.5);
-      drawPhone(c, null, W * 0.33, H * 0.44, h * 0.8, { mode: "float", screen: "mining", img: back, anim: back ? null : sessionAnim(), glow: false, glowA: 0.55 });
-      glowFor(c, W, H, W * 0.63, H * 0.55, h, 0.9);
-      drawPhone(c, null, W * 0.63, H * 0.55, h, { mode: "tilt", screen: "welcome", img: front, glow: false });
-    } else {
-      const h = Math.min(H * 0.88, W * 1.8);
-      const img = shot(cv.dataset.src, again);
-      glowFor(c, W, H, W * 0.5, H * 0.49, h, 1);
-      drawPhone(c, null, W * 0.5, H * 0.49, h, { mode: "tilt", screen: kind, img, anim: img || kind !== "mining" ? null : sessionAnim(), glow: false });
-    }
-  } catch (e) { console.error(e); }
-}
-const canvases = Array.from(document.querySelectorAll("canvas[data-phone]"));
-const drawAll = () => canvases.forEach(draw);
-const visible = new Set();
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); }));
-  canvases.forEach((cv) => io.observe(cv));
-} else canvases.forEach((cv) => visible.add(cv));
-if ("ResizeObserver" in window) {
+/* ---------- The hero lattice ----------
+   One canvas behind the hero draws the rest dots and the lit ALKÉ symbol, on the same grid as the
+   CSS dots (which show until it mounts, or without JavaScript). The symbol lights once, from its
+   spine outwards; with reduced motion it is simply lit. It never sits under words. */
+const hero = document.querySelector(".hero");
+const heroCanvas = hero?.querySelector(".hero-lattice");
+if (hero && heroCanvas) {
+  const layout = () => {
+    const w = hero.clientWidth;
+    if (w < 768) return { pitch: 12, symbol: { height: 156, center: [w / 2, 96], weight: "bold" } };
+    if (w < 1024) return { pitch: 14, symbol: { height: 182, center: [w / 2, 112], weight: "bold" } };
+    // Desktop: in the space right of the words, above Kedo's card (which overlaps its foot).
+    const box = hero.getBoundingClientRect();
+    const head = hero.querySelector(".hero-head").getBoundingClientRect();
+    const act = hero.querySelector(".hero-act").getBoundingClientRect();
+    const kedo = hero.querySelector(".hero-kedo").getBoundingClientRect();
+    const textRight = Math.max(head.right, act.right) - box.left;
+    const left = textRight + 48, right = w - 24;
+    const kedoTop = kedo.top - box.top;
+    const h = Math.max(160, Math.min(400, (right - left) / 1.24, kedoTop - 24));
+    const cy = Math.max(h / 2 + 28, kedoTop - h / 2 + 44);
+    return { pitch: 14, symbol: { height: h, center: [(left + right) / 2, cy], weight: h < 200 ? "bold" : "regular" } };
+  };
+  const lattice = mountLattice(heroCanvas, { ...layout(), reveal: RM ? 1 : -1 });
+  hero.classList.add("lit");
   let raf = 0;
-  const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawAll); });
-  canvases.forEach((cv) => ro.observe(cv));
-} else window.addEventListener("resize", drawAll);
-drawAll();
-if (document.fonts && document.fonts.load) {
-  const faces = ['400 20px "Space Grotesk"', '500 20px "Space Grotesk"', '600 20px "Space Grotesk"', '700 20px "Space Grotesk"', '500 20px "JetBrains Mono"', '700 20px "Chakra Petch"'];
-  Promise.race([Promise.all(faces.map((f) => document.fonts.load(f, "ALKÉ 0:9"))), new Promise((r) => setTimeout(r, 3000))])
-    .then(() => { PHC.clear(); drawAll(); document.documentElement.dataset.ready = "1"; })
-    .catch(() => { document.documentElement.dataset.ready = "1"; });
-} else document.documentElement.dataset.ready = "1";
-if (!RM) setInterval(() => { visible.forEach((cv) => { if (animated(cv)) draw(cv); }); }, 1000);
+  window.addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => lattice.update(layout())); });
+  // Fonts change the hero's height; place the symbol again once they are in, then light it.
+  const ready = document.fonts?.ready || Promise.resolve();
+  Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    lattice.update(layout());
+    if (!RM) lattice.reveal(900);
+  });
+}
 
-/* ---------- Menu on small screens ---------- */
+/* ---------- Kedo ----------
+   His face engine loads after the page has rendered, only for the canvases that show him. He wakes
+   the first time he scrolls into view and follows the pointer on desktop. He never speaks here. */
+const kedoCanvases = Array.from(document.querySelectorAll("canvas[data-kedo]"));
+if (kedoCanvases.length) {
+  const load = () => import("./vendor/kedo-presenter.mjs").then(({ default: KedoPresenter }) => {
+    const live = kedoCanvases.map((cv) => {
+      const k = KedoPresenter.create(cv, { headScale: 0.9, speech: false });
+      return { cv, k, awake: false };
+    });
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((list) => list.forEach((e) => {
+        const item = live.find((x) => x.cv === e.target);
+        if (item && e.isIntersecting && !item.awake) { item.awake = true; item.k.wake(); io.unobserve(e.target); }
+      }), { threshold: 0.6 });
+      live.forEach((x) => io.observe(x.cv));
+    } else live.forEach((x) => { x.awake = true; x.k.wake(); });
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !RM) {
+      window.addEventListener("pointermove", (e) => {
+        live.forEach(({ cv, k, awake }) => {
+          if (!awake) return;
+          const r = cv.getBoundingClientRect();
+          const x = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
+          const y = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2);
+          k.follow(Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y)));
+        });
+      }, { passive: true });
+    }
+  }).catch((e) => console.error("ALKÉ site: Kedo didn't load", e));
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+  if (document.readyState === "complete") idle(load);
+  else window.addEventListener("load", () => idle(load), { once: true });
+}
+
+/* ---------- Menu sheet on phones and tablets ----------
+   Full-screen, traps focus, closes with Esc or a link, and returns focus to the menu button. */
 const btn = document.getElementById("navToggle"), menu = document.getElementById("menu");
-const setMenu = (open) => {
+const wide = window.matchMedia("(min-width: 1180px)");
+const focusables = () => [btn, ...menu.querySelectorAll("a")];
+const setMenu = (open, refocus) => {
   btn.setAttribute("aria-expanded", String(open));
   btn.setAttribute("aria-label", open ? "Close the menu" : "Open the menu");
   menu.classList.toggle("open", open);
+  document.body.classList.toggle("menu-open", open);
+  if (open) menu.querySelector("a")?.focus();
+  else if (refocus) btn.focus();
 };
-btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
+btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true", true));
 menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); btn.focus(); } });
+document.addEventListener("keydown", (e) => {
+  if (!menu.classList.contains("open") || wide.matches) return;
+  if (e.key === "Escape") { setMenu(false, true); return; }
+  if (e.key === "Tab") {
+    const f = focusables(), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+wide.addEventListener?.("change", () => { if (wide.matches) setMenu(false); });
 
 /* ---------- Placeholders still waiting on a real link or confirmation ---------- */
 const todos = Array.from(new Set(Array.from(document.querySelectorAll("[data-todo]")).map((e) => e.dataset.todo)));
