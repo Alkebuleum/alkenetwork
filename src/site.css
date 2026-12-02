@@ -118,8 +118,7 @@ body.menu-open .top { background: var(--alke-ink); }
 .hero-act { grid-area: act; display: flex; flex-direction: column; }
 .hero-h1 { font-size: var(--alke-display); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em; }
 .hero-h1 span { white-space: nowrap; }
-.hero-pitch { margin-top: 16px; font-size: var(--alke-lead); color: var(--alke-cream); font-weight: 500; }
-.hero-head .lede { margin-top: 6px; max-width: 520px; }
+.hero-head .lede { margin-top: 16px; max-width: 520px; }
 .hero-act .strip { order: -1; margin-top: 16px; }
 .hero-act .join { margin-top: 16px; }
 .hero-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 12px; }
