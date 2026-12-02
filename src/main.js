@@ -1,6 +1,6 @@
 import "./tokens.css";
 import "./site.css";
-import { mountLattice } from "./vendor/lattice.js";
+import { mountLattice, symbolCells } from "./vendor/lattice.js";
 import { setupMenu } from "./menu.js";
 import { mountKedo } from "./kedo-face.js";
 
@@ -165,14 +165,72 @@ if (hero && heroCanvas) {
   };
   const lattice = mountLattice(heroCanvas, { ...layout(), reveal: RM ? 1 : -1 });
   hero.classList.add("lit");
+  const shimmer = RM ? null : heroShimmer(hero, heroCanvas, layout);
   let raf = 0;
-  window.addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => lattice.update(layout())); });
+  window.addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { lattice.update(layout()); shimmer?.measure(); }); });
   // Fonts change the hero's height; place the symbol again once they are in, then light it.
   const ready = document.fonts?.ready || Promise.resolve();
   Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
     lattice.update(layout());
-    if (!RM) lattice.reveal(900);
+    if (!RM) lattice.reveal(900).then(() => shimmer?.start());
   });
+}
+
+/* Once lit, a soft wave of light runs out from the symbol's spine every few seconds, on the lit dots only.
+   Its own small canvas over the lattice, about 30 frames a second, only while the hero is on screen.
+   Off with reduced motion. */
+function heroShimmer(hero, base, layout) {
+  const cv = document.createElement("canvas");
+  cv.className = "hero-lattice";
+  cv.setAttribute("aria-hidden", "true");
+  base.after(cv);
+  const ctx = cv.getContext("2d");
+  const glow = getComputedStyle(document.documentElement).getPropertyValue("--alke-gold-light").trim() || "#FCD27C";
+  let cells = [], cx = 0, half = 1, box = [0, 0, 0, 0], sprite = null, R = 4, running = false, onScreen = true, raf = 0, last = 0, t0 = 0;
+  const measure = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = hero.clientWidth, h = hero.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const o = layout();
+    const s = symbolCells({ pitch: o.pitch, height: o.symbol.height, center: o.symbol.center, weight: o.symbol.weight });
+    cells = [...s.cells.values()].filter((c) => c.cover >= 0.5);
+    cx = s.cx; half = s.halfW || 1;
+    const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y);
+    R = o.pitch * 0.55;
+    box = [Math.min(...xs) - R * 2, Math.min(...ys) - R * 2, Math.max(...xs) + R * 2, Math.max(...ys) + R * 2];
+    // One soft dot of light, drawn once and stamped onto each lit dot.
+    sprite = document.createElement("canvas");
+    const n = Math.ceil(R * 2 * dpr);
+    sprite.width = sprite.height = n;
+    const g = sprite.getContext("2d"), grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    grad.addColorStop(0, glow); grad.addColorStop(0.35, glow); grad.addColorStop(1, "rgba(252,210,124,0)");
+    g.fillStyle = grad; g.fillRect(0, 0, n, n);
+  };
+  const PERIOD = 6.5, WIDTH = 0.2, PEAK = 0.42;
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    if (now - last < 33) return;
+    last = now;
+    ctx.clearRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
+    // The wave's front, in spine-to-edge units: it crosses the symbol, then rests a little before the next.
+    const front = (((now - t0) / 1000) % PERIOD) / PERIOD * 1.9 - 0.25;
+    for (const c of cells) {
+      const d = Math.abs(c.x - cx) / half, k = (d - front) / WIDTH;
+      const a = PEAK * Math.exp(-k * k);
+      if (a < 0.02) continue;
+      ctx.globalAlpha = a;
+      ctx.drawImage(sprite, c.x - R, c.y - R, R * 2, R * 2);
+    }
+    ctx.globalAlpha = 1;
+  };
+  const sync = () => {
+    cancelAnimationFrame(raf);
+    if (running && onScreen) raf = requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, cv.width, cv.height);
+  };
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
+  measure();
+  return { measure, start() { measure(); t0 = performance.now(); running = true; sync(); } };
 }
 
 /* ---------- Kedo ----------
