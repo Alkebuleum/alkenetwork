@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ALKÉ brand kit renderer</title>
+    <!-- Draws one brand-kit file at a time (?asset=…). Driven by tools/brand-kit/render.mjs; not part of the site. -->
+    <style>
+      @font-face { font-family: "Space Grotesk"; font-weight: 300 700; src: url(/fonts/SpaceGrotesk.woff2) format("woff2"); }
+      @font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url(/fonts/IBMPlexMono-400.woff2) format("woff2"); }
+      @font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url(/fonts/IBMPlexMono-500.woff2) format("woff2"); }
+      html, body { margin: 0; background: transparent; }
+      #stage { position: relative; overflow: hidden; }
+    </style>
+    <script type="module" src="./render.js"></script>
+  </head>
+  <body>
+    <div id="stage"></div>
+  </body>
+</html>

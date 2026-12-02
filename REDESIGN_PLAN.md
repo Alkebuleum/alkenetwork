@@ -119,7 +119,14 @@ The coin's home after migration · whether ALKÉ signs with a lattice scheme (un
 - Preview and screenshots: `npm run preview`, then Playwright (browsers are installed locally) at
   360×800, 390×844, 768×1024, 1280×800, 1440×900
 
-## Questions for you before building
+## Decisions (2026-12-02)
+
+1. Hero keeps the email field; its button is **Start drilling for free**, with **Meet Kedo** beside it.
+2. **Open ALKÉ** goes to the app's sign-in when signed out, the app when signed in.
+3. `/brand`, its zip and the invite card are rebuilt in this pass (`tools/brand-kit/`).
+4. The Bitcoin chapter, its FAQ and the story disclaimer are dropped; the legal "not affiliated" line stays.
+
+## Questions asked before building
 
 1. **Hero sign-up.** The reference hero has two buttons and no email field, but today's hero
    form is what hands the email to the app. Keep the email field in the hero (button labelled

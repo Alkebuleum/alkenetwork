@@ -3,8 +3,8 @@
 The public site and the **welcome page for the ALKÉ web app** (app.alke.network).
 One static page built with Vite (no framework), deployed to GitHub Pages.
 
-Built from the design handoff in `../ALKE-Network-website-and-app/` (`website/source/body.html`
-and `site.js`). The drawn phones come from that design's canvas renderer (`src/phones.js`).
+Designed on the Lattice look from the redesign kit (`../alke-network-redesign-kit/`): its
+`CLAUDE.md` is the brief, `src/tokens.css` the source of truth for colour and type.
 
 ## How visitors get into the app
 
@@ -31,10 +31,14 @@ npm run build
 
 ## Files
 
-- `index.html`: the page markup
-- `src/site.css`: styles and fonts (`public/fonts/`)
-- `src/main.js`: invite capture, the join forms, the drawn phones, the mobile menu
-- `src/phones.js`: phone renderer from the design
+- `index.html`: the welcome page. `brand/index.html`: the public brand kit. `join/index.html`: invite previews
+- `src/tokens.css`: the kit's design tokens (never hard-code colours)
+- `src/site.css`, `src/brand.css`: styles; fonts in `public/fonts/` (Space Grotesk, IBM Plex Mono)
+- `src/main.js`: invites, the join forms, the signed-in state, the hero lattice
+- `src/menu.js`: the menu sheet. `src/kedo-face.js`: Kedo's live face (he never speaks on the site)
+- `src/vendor/`: `lattice.js` and `kedo-presenter.mjs` from the kit, as they are
+- `public/brand-kit/`: the downloadable kit. Its drawn files and `public/og/join.png` come from
+  `npm run brand-kit` (needs Playwright: `npm i --no-save playwright`)
 - Links still waiting on real targets are marked `data-todo` and listed in the browser console.
 
 ## Deploy

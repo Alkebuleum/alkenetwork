@@ -4,23 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Brand Kit · ALKÉ Network</title>
-    <meta name="description" content="The ALKÉ Network brand kit: logos, colours, fonts, backgrounds, end cards, logo intro, voice, and Kedo, the network's AI operator. Free to download." />
-    <meta name="theme-color" content="#0B0717" />
+    <meta name="description" content="The ALKÉ Network brand kit: logos, colours, fonts, the lattice, backgrounds, end cards, logo intro, voice, and Kedo, ALKÉ's AI operator. Free to download." />
+    <meta name="theme-color" content="#0B0F14" />
     <link rel="canonical" href="https://alke.network/brand/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alke.network/brand/" />
     <meta property="og:title" content="ALKÉ Network · Brand Kit" />
-    <meta property="og:description" content="Logos, colours, fonts, backgrounds, end cards, logo intro and voice. Everything you need to show ALKÉ Network correctly." />
+    <meta property="og:description" content="Logos, colours, fonts, the lattice, backgrounds, end cards, logo intro and voice. Everything you need to show ALKÉ Network correctly." />
     <meta property="og:image" content="https://alke.network/brand-kit/ALKE-brand-sheet.png" />
     <meta property="og:image:width" content="1920" />
     <meta property="og:image:height" content="1080" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@alke_network" />
     <meta name="twitter:image" content="https://alke.network/brand-kit/ALKE-brand-sheet.png" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/src/brand.js"></script>
   </head>
   <body class="brandkit">
@@ -28,364 +30,330 @@
 
     <header class="top">
       <div class="wrap nav">
-        <a class="lockup" href="/" aria-label="ALKÉ Network home">
-          <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tileA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A5CFF"/><stop offset=".55" stop-color="#5A3AEA"/><stop offset="1" stop-color="#3A1FB8"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#tileA)"/><path d="M50 17 L78.6 33.5 L78.6 66.5 L50 83 L21.4 66.5 L21.4 33.5 Z" fill="#fff" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><g stroke="#5634E8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M50 31.5 V68.5"/><path d="M32.3 40.6 L42.8 50 L32.3 59.4"/><path d="M67.7 40.6 L57.2 50 L67.7 59.4"/></g></svg>
+        <a class="lockup" href="/">
+          <img src="/logo/alke-mark-on-dark.svg" width="34" height="34" alt="ALKÉ" />
           <b>ALKÉ NETWORK</b>
         </a>
         <nav class="menu" id="menu" aria-label="Brand kit sections">
-          <a href="#logos">Logos</a>
-          <a href="#colours">Colours</a>
-          <a href="#type">Typography</a>
-          <a href="#media">Backgrounds &amp; video</a>
-          <a href="#voice">Name &amp; voice</a>
-          <a href="#kedo">Kedo</a>
-          <a href="/">Back to site</a>
+          <div class="menu-sheet alke-lattice">
+            <a href="#logos">Logos</a>
+            <a href="#colours">Colours</a>
+            <a href="#type">Type</a>
+            <a href="#lattice">Lattice</a>
+            <a href="#media">Backgrounds and video</a>
+            <a href="#voice">Name and voice</a>
+            <a href="#kedo">Kedo</a>
+            <a class="menu-login" href="/">Back to the site</a>
+          </div>
         </nav>
         <div class="nav-cta">
-          <a class="btn primary small" href="/brand-kit/ALKE-Network-Brand-Kit.zip" download>Download kit</a>
+          <a class="alke-btn alke-btn--primary open-alke" href="/brand-kit/ALKE-Network-Brand-Kit.zip" download>Download kit</a>
           <button class="burger" id="navToggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b-open" d="M4 7h16M4 12h16M4 17h16"/><path class="b-close" d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
     </header>
 
     <main id="main">
-      <!-- intro -->
-      <section class="bk-hero">
+      <section class="bk-hero alke-lattice" aria-labelledby="bkTitle">
         <div class="wrap bk-hero-grid">
           <div>
-            <p class="eyebrow">Brand kit</p>
-            <h1 class="display bk-title">Everything you need to show <span class="goldtext">ALKÉ Network</span>.</h1>
-            <p class="lede">Logos, colours, fonts, backgrounds, end cards, the logo intro and how we sound. Free for press, partners, creators and Alkers. Download one file or take only what you need.</p>
+            <p class="eyebrow eyebrow--mark">Brand kit</p>
+            <h1 class="bk-title" id="bkTitle">Everything you need to show ALKÉ Network.</h1>
+            <p class="lede">Logos, colours, fonts, the lattice, backgrounds, end cards, the logo intro and how we sound. Free for press, partners, creators and Alkers. Download one file or take only what you need.</p>
             <div class="btns">
-              <a class="btn primary" href="/brand-kit/ALKE-Network-Brand-Kit.zip" download>
+              <a class="alke-btn alke-btn--primary alke-btn--lg" href="/brand-kit/ALKE-Network-Brand-Kit.zip" download>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-                Download full kit (.zip, 14 MB)
+                Download the full kit (.zip)
               </a>
-              <a class="btn" href="/brand-kit/ALKE-brand-sheet.png" download>Brand sheet (PNG)</a>
+              <a class="alke-btn alke-btn--secondary alke-btn--lg" href="/brand-kit/ALKE-brand-sheet.png" download>Brand sheet (PNG)</a>
             </div>
-            <p class="small bk-note">Fonts are free under the SIL Open Font License. Logos and artwork are ALKÉ Network marks: use them to refer to ALKÉ Network, as they are.</p>
+            <p class="bk-note">Fonts are free under the SIL Open Font License. Logos and artwork are ALKÉ Network marks: use them to refer to ALKÉ Network, as they are.</p>
           </div>
-          <a class="bk-sheet" href="/brand-kit/ALKE-brand-sheet.png" target="_blank" rel="noopener" aria-label="Open the brand sheet at full size">
-            <img src="/brand-kit/ALKE-brand-sheet.png" width="1920" height="1080" alt="ALKÉ Network brand sheet: logo, brand line, colour palette, typefaces and voice." />
+          <a class="bk-sheet" href="/brand-kit/ALKE-brand-sheet.png" target="_blank" rel="noopener">
+            <img src="/brand-kit/ALKE-brand-sheet.png" width="1920" height="1080" alt="ALKÉ Network brand sheet: the lockup, the brand line, the lit symbol, the colours, the typefaces and three colour rules. Opens at full size." />
           </a>
         </div>
       </section>
 
-      <!-- logos -->
-      <section class="band alt" id="logos" aria-labelledby="logosTitle">
+      <!-- 01 logos -->
+      <section class="band" id="logos" aria-labelledby="logosTitle">
         <div class="wrap">
           <div class="band-head">
             <p class="eyebrow">01 · Logos</p>
-            <h2 class="display" id="logosTitle">Logo and icon</h2>
-            <p class="lede">Use the lockup that matches the background. PNGs are transparent; SVGs are the vector masters for print and design work.</p>
+            <h2 id="logosTitle">The mark and the lockup</h2>
+            <p class="lede">A cream tile with the ink symbol on dark grounds, an ink tile with the cream symbol on light grounds. The gold tile is for app icons only. PNGs are transparent; SVGs are the masters.</p>
           </div>
-
-          <div class="bk-logos">
-            <figure class="bk-card wide">
-              <div class="bk-stage dark"><img src="/brand-kit/01-logos/svg/alke-logo-horizontal-dark-bg.svg" alt="ALKÉ Network horizontal logo for dark backgrounds" loading="lazy" /></div>
-              <figcaption><div><b>Horizontal · primary</b><span>For dark backgrounds</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-logo-horizontal-dark-bg.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-logo-horizontal-dark-bg.svg" download>SVG</a></div></figcaption>
+          <div class="bk-grid">
+            <figure class="alke-card bk-card bk-wide">
+              <div class="bk-stage dark"><img src="/brand-kit/01-logos/alke-lockup-dark-bg.png" width="1600" height="320" alt="The ALKÉ Network lockup for dark backgrounds" loading="lazy" /></div>
+              <figcaption><div><b>Lockup</b><span>For dark backgrounds</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-lockup-dark-bg.png" download>PNG</a></div></figcaption>
             </figure>
-            <figure class="bk-card wide">
-              <div class="bk-stage light"><img src="/brand-kit/01-logos/svg/alke-logo-horizontal-light-bg.svg" alt="ALKÉ Network horizontal logo for light backgrounds" loading="lazy" /></div>
-              <figcaption><div><b>Horizontal</b><span>For light backgrounds</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-logo-horizontal-light-bg.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-logo-horizontal-light-bg.svg" download>SVG</a></div></figcaption>
+            <figure class="alke-card bk-card bk-wide">
+              <div class="bk-stage light"><img src="/brand-kit/01-logos/alke-lockup-light-bg.png" width="1600" height="320" alt="The ALKÉ Network lockup for light backgrounds" loading="lazy" /></div>
+              <figcaption><div><b>Lockup</b><span>For light backgrounds</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-lockup-light-bg.png" download>PNG</a></div></figcaption>
             </figure>
-            <figure class="bk-card">
-              <div class="bk-stage dark"><img src="/brand-kit/01-logos/svg/alke-logo-stacked-dark-bg.svg" alt="ALKÉ Network stacked logo for dark backgrounds" loading="lazy" /></div>
-              <figcaption><div><b>Stacked</b><span>Dark · square and vertical</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-logo-stacked-dark-bg.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-logo-stacked-dark-bg.svg" download>SVG</a></div></figcaption>
+            <figure class="alke-card bk-card">
+              <div class="bk-stage dark"><img class="icon" src="/brand-kit/01-logos/svg/alke-mark-on-dark.svg" width="120" height="120" alt="The ALKÉ mark for dark backgrounds" loading="lazy" /></div>
+              <figcaption><div><b>Mark</b><span>On dark</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-mark-on-dark.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-mark-on-dark.svg" download>SVG</a><a href="/brand-kit/01-logos/svg/alke-mark-small-on-dark.svg" download>Small</a></div></figcaption>
             </figure>
-            <figure class="bk-card">
-              <div class="bk-stage light"><img src="/brand-kit/01-logos/svg/alke-logo-stacked-light-bg.svg" alt="ALKÉ Network stacked logo for light backgrounds" loading="lazy" /></div>
-              <figcaption><div><b>Stacked</b><span>Light · square and vertical</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-logo-stacked-light-bg.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-logo-stacked-light-bg.svg" download>SVG</a></div></figcaption>
+            <figure class="alke-card bk-card">
+              <div class="bk-stage light"><img class="icon" src="/brand-kit/01-logos/svg/alke-mark.svg" width="120" height="120" alt="The ALKÉ mark for light backgrounds" loading="lazy" /></div>
+              <figcaption><div><b>Mark</b><span>On light</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-mark.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-mark.svg" download>SVG</a><a href="/brand-kit/01-logos/svg/alke-mark-small.svg" download>Small</a></div></figcaption>
             </figure>
-            <figure class="bk-card">
-              <div class="bk-stage grid"><img class="icon" src="/brand-kit/01-logos/svg/alke-icon-tile.svg" alt="ALKÉ icon tile" loading="lazy" /></div>
-              <figcaption><div><b>Icon tile</b><span>App icon, avatar, corner logo</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-icon-tile.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-icon-tile.svg" download>SVG</a></div></figcaption>
-            </figure>
-            <figure class="bk-card">
-              <div class="bk-stage dark"><img class="icon" src="/brand-kit/01-logos/svg/alke-icon-white.svg" alt="ALKÉ icon in white" loading="lazy" /></div>
-              <figcaption><div><b>Icon · white</b><span>One colour, on dark</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-icon-white.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-icon-white.svg" download>SVG</a></div></figcaption>
-            </figure>
-            <figure class="bk-card">
-              <div class="bk-stage light"><img class="icon" src="/brand-kit/01-logos/svg/alke-icon-violet.svg" alt="ALKÉ icon in violet" loading="lazy" /></div>
-              <figcaption><div><b>Icon · violet</b><span>One colour, on light</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-icon-violet.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-icon-violet.svg" download>SVG</a></div></figcaption>
+            <figure class="alke-card bk-card">
+              <div class="bk-stage dark"><img class="icon" src="/brand-kit/01-logos/svg/alke-app-icon.svg" width="120" height="120" alt="The ALKÉ app icon, a gold tile" loading="lazy" /></div>
+              <figcaption><div><b>App icon</b><span>App icons and favicons only</span></div><div class="bk-dl"><a href="/brand-kit/01-logos/alke-app-icon.png" download>PNG</a><a href="/brand-kit/01-logos/svg/alke-app-icon.svg" download>SVG</a></div></figcaption>
             </figure>
           </div>
-
           <div class="bk-rules">
-            <div class="bk-rule do">
+            <div class="alke-card bk-rule">
               <h3>Do</h3>
               <ul>
                 <li>Use the files exactly as supplied.</li>
-                <li>Pick the dark-bg or light-bg version to match the background.</li>
-                <li>Leave clear space of at least half the icon tile's height on every side.</li>
+                <li>Match the tile to the ground: cream on dark, ink on light.</li>
+                <li>Use the small files at 24 px and under, never below 16 px.</li>
+                <li>Set the words "ALKÉ NETWORK" as live text next to the mark when you can.</li>
               </ul>
             </div>
-            <div class="bk-rule dont">
+            <div class="alke-card bk-rule">
               <h3>Don't</h3>
               <ul>
-                <li>Redraw, recolour, stretch, rotate or outline the logo.</li>
-                <li>Add shadows, glows or other effects.</li>
-                <li>Place it on busy images where it can't be read.</li>
+                <li>Redraw, re-space, stretch, outline or add effects to the mark.</li>
+                <li>Bring back the hexagon or violet.</li>
+                <li>Use the gold tile anywhere but an app icon or favicon.</li>
+                <li>Swap the mark for the dot symbol in a logo position.</li>
               </ul>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- colours -->
+      <!-- 02 colours -->
       <section class="band" id="colours" aria-labelledby="coloursTitle">
         <div class="wrap">
           <div class="band-head">
             <p class="eyebrow">02 · Colours</p>
-            <h2 class="display" id="coloursTitle">One dark world, violet light, gold for action</h2>
-            <p class="lede">Click a swatch to copy its hex code.</p>
+            <h2 id="coloursTitle">Ink and cream. Gold for value. Copper for Kedo.</h2>
+            <p class="lede">Colour carries meaning. Gold marks what belongs to people and the main action. Copper marks Kedo and nothing else. There is no violet. Press a swatch to copy its hex code.</p>
           </div>
+          <h3 class="bk-h3">Neutrals</h3>
           <ul class="bk-swatches">
-            <li><button type="button" data-copy="#0B0717" style="--c:#0B0717"><span class="sw"></span><b>Night</b><code>#0B0717</code><small>Main background</small></button></li>
-            <li><button type="button" data-copy="#160E2C" style="--c:#160E2C"><span class="sw"></span><b>Panel</b><code>#160E2C</code><small>Cards, second background</small></button></li>
-            <li><button type="button" data-copy="#F7F2E8" style="--c:#F7F2E8"><span class="sw"></span><b>Ivory</b><code>#F7F2E8</code><small>Main text, light backgrounds</small></button></li>
-            <li><button type="button" data-copy="#BDB6CC" style="--c:#BDB6CC"><span class="sw"></span><b>Mist</b><code>#BDB6CC</code><small>Secondary text</small></button></li>
-            <li><button type="button" data-copy="#5E3AFF" style="--c:#5E3AFF"><span class="sw"></span><b>ALKÉ Violet</b><code>#5E3AFF</code><small>Primary brand colour</small></button></li>
-            <li><button type="button" data-copy="#A58BFF" style="--c:#A58BFF"><span class="sw"></span><b>Lilac</b><code>#A58BFF</code><small>Accents on dark</small></button></li>
-            <li><button type="button" data-copy="#F5B84D" style="--c:#F5B84D"><span class="sw"></span><b>Fuel Gold</b><code>#F5B84D</code><small>Calls to action, key numbers</small></button></li>
-            <li><button type="button" data-copy="#1C1030" style="--c:#1C1030"><span class="sw"></span><b>Gold Ink</b><code>#1C1030</code><small>Text on gold</small></button></li>
+            <li><button type="button" data-copy="#0B0F14" style="--c: var(--alke-ink)"><span class="sw"></span><b>Ink</b><code>#0B0F14</code><small>Ground</small></button></li>
+            <li><button type="button" data-copy="#262E3A" style="--c: var(--alke-slate)"><span class="sw"></span><b>Slate</b><code>#262E3A</code><small>Chips, avatars, Kedo's head</small></button></li>
+            <li><button type="button" data-copy="#F4F0E8" style="--c: var(--alke-cream)"><span class="sw"></span><b>Cream</b><code>#F4F0E8</code><small>Main text</small></button></li>
+            <li><button type="button" data-copy="#B9C0C9" style="--c: var(--alke-haze)"><span class="sw"></span><b>Haze</b><code>#B9C0C9</code><small>Secondary text</small></button></li>
+            <li><button type="button" data-copy="#A9B0BA" style="--c: var(--alke-mist)"><span class="sw"></span><b>Mist</b><code>#A9B0BA</code><small>Labels, nav</small></button></li>
+            <li><button type="button" data-copy="#8C949E" style="--c: var(--alke-fog)"><span class="sw"></span><b>Fog</b><code>#8C949E</code><small>Fine print</small></button></li>
+            <li><button type="button" data-copy="#FBFAF6" style="--c: var(--alke-paper)"><span class="sw"></span><b>Paper</b><code>#FBFAF6</code><small>Reading pages</small></button></li>
+            <li><button type="button" data-copy="#5B626C" style="--c: var(--alke-graphite)"><span class="sw"></span><b>Graphite</b><code>#5B626C</code><small>Quiet text on paper</small></button></li>
           </ul>
-
-          <div class="bk-two">
-            <div>
-              <h3 class="bk-h3">Gradients</h3>
-              <div class="bk-grad" style="background:linear-gradient(135deg,#7A5CFF 0%,#5A3AEA 55%,#3A1FB8 100%)"><b>Logo tile</b><code>#7A5CFF → #5A3AEA → #3A1FB8</code><small>Logo only</small></div>
-              <div class="bk-grad gold" style="background:linear-gradient(180deg,#FFDB8E 0%,#F7C15C 52%,#EBA33B 100%)"><b>Gold button</b><code>#FFDB8E → #F7C15C → #EBA33B</code><small>Top to bottom</small></div>
-            </div>
-            <div>
-              <h3 class="bk-h3">Pairings</h3>
-              <div class="bk-pairs">
-                <div style="background:#0B0717;color:#F7F2E8"><b>Ivory on Night</b><span>Most text and scenes</span></div>
-                <div style="background:#F5B84D;color:#1C1030"><b>Gold Ink on Fuel Gold</b><span>Buttons and calls to action</span></div>
-                <div style="background:#0B0717;color:#F7F2E8"><b>Highlight a <em style="color:#A58BFF;font-style:normal">word</em> in Lilac</b><span>On dark backgrounds</span></div>
-                <div style="background:#0B0717;color:#BDB6CC"><b><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#5E3AFF;vertical-align:-3px;margin-right:8px"></span>Violet for shapes</b><span>Not for long text on Night</span></div>
-              </div>
-            </div>
-          </div>
-          <p class="small bk-files">Files: <a href="/brand-kit/03-colours/colours.txt" download>colours.txt</a> · <a href="/brand-kit/03-colours/alke-colours.png" download>alke-colours.png</a></p>
+          <h3 class="bk-h3">Value</h3>
+          <ul class="bk-swatches">
+            <li><button type="button" data-copy="#F4BB54" style="--c: var(--alke-gold)"><span class="sw"></span><b>Gold</b><code>#F4BB54</code><small>Value, the main button</small></button></li>
+            <li><button type="button" data-copy="#FCD27C" style="--c: var(--alke-gold-light)"><span class="sw"></span><b>Gold light</b><code>#FCD27C</code><small>Hover, focus ring</small></button></li>
+            <li><button type="button" data-copy="#8A5C0A" style="--c: var(--alke-gold-deep)"><span class="sw"></span><b>Gold deep</b><code>#8A5C0A</code><small>Gold text on paper</small></button></li>
+          </ul>
+          <h3 class="bk-h3">Kedo only</h3>
+          <ul class="bk-swatches">
+            <li><button type="button" data-copy="#EE9A68" style="--c: var(--kedo-copper-light)"><span class="sw"></span><b>Copper light</b><code>#EE9A68</code><small>On dark</small></button></li>
+            <li><button type="button" data-copy="#C46A3B" style="--c: var(--kedo-copper)"><span class="sw"></span><b>Copper</b><code>#C46A3B</code><small>On light, large</small></button></li>
+            <li><button type="button" data-copy="#8A4522" style="--c: var(--kedo-copper-deep)"><span class="sw"></span><b>Copper deep</b><code>#8A4522</code><small>Small text on paper</small></button></li>
+          </ul>
+          <p class="bk-files">Files: <a class="textlink" href="/brand-kit/03-colours/colours.txt" download>colours.txt</a> · <a class="textlink" href="/brand-kit/03-colours/alke-colours.png" download>alke-colours.png</a></p>
         </div>
       </section>
 
-      <!-- type -->
-      <section class="band alt" id="type" aria-labelledby="typeTitle">
+      <!-- 03 type -->
+      <section class="band" id="type" aria-labelledby="typeTitle">
         <div class="wrap">
           <div class="band-head">
-            <p class="eyebrow">03 · Typography</p>
-            <h2 class="display" id="typeTitle">Three free typefaces</h2>
-            <p class="lede">All three are free to use under the SIL Open Font License. The licences are in the kit.</p>
+            <p class="eyebrow">03 · Type</p>
+            <h2 id="typeTitle">Two free typefaces</h2>
+            <p class="lede">Both are free to use under the SIL Open Font License. The licences are in the kit.</p>
           </div>
           <div class="bk-type">
-            <article class="bk-font">
-              <p class="bk-role">Display · headings</p>
-              <p class="spec sg">Space Grotesk</p>
-              <p class="sample sg">Your place in tomorrow starts here.</p>
-              <p class="small">Bold for titles, SemiBold for subheads. Regular and Medium included.</p>
-              <div class="bk-dl"><a href="/brand-kit/02-fonts/SpaceGrotesk-Bold.ttf" download>Bold</a><a href="/brand-kit/02-fonts/SpaceGrotesk-SemiBold.ttf" download>SemiBold</a><a href="/brand-kit/02-fonts/SpaceGrotesk-Medium.ttf" download>Medium</a><a href="/brand-kit/02-fonts/SpaceGrotesk-Regular.ttf" download>Regular</a><a href="/brand-kit/02-fonts/SpaceGrotesk-OFL.txt" download>Licence</a></div>
+            <article class="alke-card bk-font">
+              <p class="alke-label">Words · headings and text</p>
+              <p class="bk-spec">Space Grotesk</p>
+              <p class="bk-sample">Your place in tomorrow starts here.</p>
+              <p class="bk-small">SemiBold for headlines, Medium for titles, Regular for text.</p>
+              <div class="bk-dl"><a href="/brand-kit/02-fonts/SpaceGrotesk-SemiBold.ttf" download>SemiBold</a><a href="/brand-kit/02-fonts/SpaceGrotesk-Medium.ttf" download>Medium</a><a href="/brand-kit/02-fonts/SpaceGrotesk-Regular.ttf" download>Regular</a><a href="/brand-kit/02-fonts/SpaceGrotesk-OFL.txt" download>Licence</a></div>
             </article>
-            <article class="bk-font">
-              <p class="bk-role">Body · captions</p>
-              <p class="spec inter">Inter</p>
-              <p class="sample inter">Join a global community preparing for the next generation of digital currency.</p>
-              <p class="small">Medium for body, SemiBold for captions.</p>
-              <div class="bk-dl"><a href="/brand-kit/02-fonts/Inter-Medium.ttf" download>Medium</a><a href="/brand-kit/02-fonts/Inter-SemiBold.ttf" download>SemiBold</a><a href="/brand-kit/02-fonts/Inter-Bold.ttf" download>Bold</a><a href="/brand-kit/02-fonts/Inter-Regular.ttf" download>Regular</a><a href="/brand-kit/02-fonts/Inter-OFL.txt" download>Licence</a></div>
-            </article>
-            <article class="bk-font">
-              <p class="bk-role">Labels · numbers</p>
-              <p class="spec mono">JetBrains Mono</p>
-              <p class="sample mono gold">DRILL 4 · 2,400 M</p>
-              <p class="small">Small labels and numbers, set in capitals with wide letter spacing.</p>
-              <div class="bk-dl"><a href="/brand-kit/02-fonts/JetBrainsMono-Medium.ttf" download>Medium</a><a href="/brand-kit/02-fonts/JetBrainsMono-Regular.ttf" download>Regular</a><a href="/brand-kit/02-fonts/JetBrainsMono-OFL.txt" download>Licence</a></div>
+            <article class="alke-card bk-font">
+              <p class="alke-label">Numbers · labels · data</p>
+              <p class="bk-spec mono">IBM Plex Mono</p>
+              <p class="bk-sample mono bk-num"><span class="alke-label">Daily genesis pool</span> <span class="alke-value">30,000 ALKE</span></p>
+              <p class="bk-small">Labels in capitals with wide spacing. Numbers in tabular figures. Amounts people own in gold.</p>
+              <div class="bk-dl"><a href="/brand-kit/02-fonts/IBMPlexMono-Medium.ttf" download>Medium</a><a href="/brand-kit/02-fonts/IBMPlexMono-Regular.ttf" download>Regular</a><a href="/brand-kit/02-fonts/IBMPlexMono-OFL.txt" download>Licence</a></div>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- media -->
+      <!-- 04 lattice -->
+      <section class="band alke-lattice" id="lattice" aria-labelledby="latticeTitle">
+        <div class="wrap">
+          <div class="band-head">
+            <p class="eyebrow">04 · The lattice</p>
+            <h2 id="latticeTitle">A grid of lights</h2>
+            <p class="lede">Kedo's face is a grid of lights, and the lattice spreads that grid across ALKÉ. Cream dots are the network at rest, gold dots are value moving, and copper means Kedo at work.</p>
+          </div>
+          <ul class="bk-points">
+            <li class="alke-card"><b>One pitch per screen.</b> 12 px on phones, 14 px on larger screens.</li>
+            <li class="alke-card"><b>Faint at rest.</b> Cream at 9%, so text on top keeps full contrast.</li>
+            <li class="alke-card"><b>Only the symbol and data light up.</b> Never words, and never under them.</li>
+            <li class="alke-card"><b>Copper only around Kedo,</b> while he speaks or works.</li>
+            <li class="alke-card"><b>Light up when something changes.</b> Nothing loops for decoration.</li>
+            <li class="alke-card"><b>Dark grounds only.</b> The dot symbol never replaces the logo.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 05 media -->
       <section class="band" id="media" aria-labelledby="mediaTitle">
         <div class="wrap">
           <div class="band-head">
-            <p class="eyebrow">04 · Backgrounds &amp; video</p>
-            <h2 class="display" id="mediaTitle">Backgrounds, end cards and logo intro</h2>
+            <p class="eyebrow">05 · Backgrounds and video</p>
+            <h2 id="mediaTitle">Backgrounds, end cards and logo intro</h2>
             <p class="lede">Every piece comes in landscape 16:9 for YouTube and presentations, and portrait 9:16 for Reels, Shorts, TikTok and Stories.</p>
           </div>
-
           <h3 class="bk-h3">Backgrounds</h3>
           <div class="bk-media">
-            <figure class="bk-card"><div class="bk-thumb"><img src="/brand-kit/04-backgrounds/alke-bg-night-glow-16x9.png" width="1920" height="1080" alt="Night Glow background" loading="lazy" /></div><figcaption><div><b>Night Glow</b></div><div class="bk-dl"><a href="/brand-kit/04-backgrounds/alke-bg-night-glow-16x9.png" download>16:9</a><a href="/brand-kit/04-backgrounds/alke-bg-night-glow-9x16.png" download>9:16</a></div></figcaption></figure>
-            <figure class="bk-card"><div class="bk-thumb"><img src="/brand-kit/04-backgrounds/alke-bg-hex-grid-16x9.png" width="1920" height="1080" alt="Hex Grid background" loading="lazy" /></div><figcaption><div><b>Hex Grid</b></div><div class="bk-dl"><a href="/brand-kit/04-backgrounds/alke-bg-hex-grid-16x9.png" download>16:9</a><a href="/brand-kit/04-backgrounds/alke-bg-hex-grid-9x16.png" download>9:16</a></div></figcaption></figure>
-            <figure class="bk-card"><div class="bk-thumb"><img src="/brand-kit/04-backgrounds/alke-bg-fuel-horizon-16x9.png" width="1920" height="1080" alt="Fuel Horizon background" loading="lazy" /></div><figcaption><div><b>Fuel Horizon</b></div><div class="bk-dl"><a href="/brand-kit/04-backgrounds/alke-bg-fuel-horizon-16x9.png" download>16:9</a><a href="/brand-kit/04-backgrounds/alke-bg-fuel-horizon-9x16.png" download>9:16</a></div></figcaption></figure>
-            <figure class="bk-card"><div class="bk-thumb"><img src="/brand-kit/04-backgrounds/alke-bg-ivory-light-16x9.png" width="1920" height="1080" alt="Ivory Light background" loading="lazy" /></div><figcaption><div><b>Ivory Light</b></div><div class="bk-dl"><a href="/brand-kit/04-backgrounds/alke-bg-ivory-light-16x9.png" download>16:9</a><a href="/brand-kit/04-backgrounds/alke-bg-ivory-light-9x16.png" download>9:16</a></div></figcaption></figure>
+            <figure class="alke-card bk-card"><div class="bk-thumb"><img src="/brand-kit/04-backgrounds/alke-bg-lattice-symbol-16x9.png" width="1920" height="1080" alt="Lattice background with the lit ALKÉ symbol" loading="lazy" /></div><figcaption><div><b>Lattice, lit symbol</b></div><div class="bk-dl"><a href="/brand-kit/04-backgrounds/alke-bg-lattice-symbol-16x9.png" download>16:9</a><a href="/brand-kit/04-backgrounds/alke-bg-lattice-symbol-9x16.png" download>9:16</a></div></figcaption></figure>
+            <figure class="alke-card bk-card"><div class="bk-thumb"><img src="/brand-kit/04-backgrounds/alke-bg-lattice-16x9.png" width="1920" height="1080" alt="Lattice background at rest" loading="lazy" /></div><figcaption><div><b>Lattice</b><span>For text on top</span></div><div class="bk-dl"><a href="/brand-kit/04-backgrounds/alke-bg-lattice-16x9.png" download>16:9</a><a href="/brand-kit/04-backgrounds/alke-bg-lattice-9x16.png" download>9:16</a></div></figcaption></figure>
+            <figure class="alke-card bk-card"><div class="bk-thumb"><img src="/brand-kit/04-backgrounds/alke-bg-paper-16x9.png" width="1920" height="1080" alt="Plain paper background" loading="lazy" /></div><figcaption><div><b>Paper</b><span>For reading</span></div><div class="bk-dl"><a href="/brand-kit/04-backgrounds/alke-bg-paper-16x9.png" download>16:9</a><a href="/brand-kit/04-backgrounds/alke-bg-paper-9x16.png" download>9:16</a></div></figcaption></figure>
           </div>
-
-          <div class="bk-two media">
+          <div class="bk-two">
             <div>
               <h3 class="bk-h3">End card</h3>
-              <figure class="bk-card"><div class="bk-thumb"><img src="/brand-kit/05-end-cards/alke-end-card-16x9.png" width="1920" height="1080" alt="ALKÉ Network end card" loading="lazy" /></div><figcaption><div><b>End card</b><span>Close every video on it</span></div><div class="bk-dl"><a href="/brand-kit/05-end-cards/alke-end-card-16x9.png" download>16:9</a><a href="/brand-kit/05-end-cards/alke-end-card-9x16.png" download>9:16</a></div></figcaption></figure>
+              <figure class="alke-card bk-card"><div class="bk-thumb"><img src="/brand-kit/05-end-cards/alke-end-card-16x9.png" width="1920" height="1080" alt="ALKÉ Network end card: the lockup, The Next Billion Network, and Join free at alke.network" loading="lazy" /></div><figcaption><div><b>End card</b><span>Close every video on it</span></div><div class="bk-dl"><a href="/brand-kit/05-end-cards/alke-end-card-16x9.png" download>16:9</a><a href="/brand-kit/05-end-cards/alke-end-card-9x16.png" download>9:16</a></div></figcaption></figure>
             </div>
             <div>
               <h3 class="bk-h3">Logo intro</h3>
-              <figure class="bk-card"><div class="bk-thumb"><video src="/brand-kit/06-logo-intro/alke-logo-intro-16x9.mp4" muted loop playsinline controls preload="metadata" aria-label="ALKÉ Network logo intro animation"></video></div><figcaption><div><b>Logo intro</b><span>3.5 s · MP4 · no sound</span></div><div class="bk-dl"><a href="/brand-kit/06-logo-intro/alke-logo-intro-16x9.mp4" download>16:9</a><a href="/brand-kit/06-logo-intro/alke-logo-intro-9x16.mp4" download>9:16</a></div></figcaption></figure>
+              <figure class="alke-card bk-card"><div class="bk-thumb"><video src="/brand-kit/06-logo-intro/alke-logo-intro-16x9.mp4" muted playsinline controls preload="metadata" poster="/brand-kit/05-end-cards/alke-end-card-16x9.png" aria-label="ALKÉ Network logo intro: the symbol lights from its spine outwards, then the words appear"></video></div><figcaption><div><b>Logo intro</b><span>3.5 s · MP4 · no sound</span></div><div class="bk-dl"><a href="/brand-kit/06-logo-intro/alke-logo-intro-16x9.mp4" download>16:9</a><a href="/brand-kit/06-logo-intro/alke-logo-intro-9x16.mp4" download>9:16</a></div></figcaption></figure>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- voice -->
-      <section class="band alt" id="voice" aria-labelledby="voiceTitle">
+      <!-- 06 voice -->
+      <section class="band" id="voice" aria-labelledby="voiceTitle">
         <div class="wrap">
           <div class="band-head">
-            <p class="eyebrow">05 · Name &amp; voice</p>
-            <h2 class="display" id="voiceTitle">How to write and talk about us</h2>
+            <p class="eyebrow">06 · Name and voice</p>
+            <h2 id="voiceTitle">How to write and talk about us</h2>
             <p class="lede">Confident, warm and welcoming, for people everywhere, including people new to digital currency. Plain words and short sentences. Explain; don't hype.</p>
           </div>
-
-          <div class="bk-names">
-            <div><code>ALKÉ Network</code><span>The network. Always with the accent.</span></div>
-            <div><code>ALKE</code><span>The fuel of the network, as in “ALKE Rewards”.</span></div>
-            <div><code>Alkers</code><span>Our members.</span></div>
-            <div><code>THE NEXT BILLION NETWORK</code><span>Brand line.</span></div>
-            <div><code>Your place in tomorrow starts here.</code><span>Tagline and closing line.</span></div>
-            <div><code>alke.network · app.alke.network</code><span>Website and app.</span></div>
-          </div>
-
+          <dl class="bk-names">
+            <div><dt><code>ALKÉ Network</code></dt><dd>The network. Always with the accent.</dd></div>
+            <div><dt><code>ALKE</code></dt><dd>The coin, as in "ALKE Rewards".</dd></div>
+            <div><dt><code>Alkers</code></dt><dd>Our members.</dd></div>
+            <div><dt><code>Kedo</code></dt><dd>ALKÉ's AI operator. Always say he is an AI.</dd></div>
+            <div><dt><code>THE NEXT BILLION NETWORK</code></dt><dd>Brand line.</dd></div>
+            <div><dt><code>Built for the quantum era.</code></dt><dd>Lead-in.</dd></div>
+            <div><dt><code>Your place in tomorrow starts here.</code></dt><dd>Tagline and closing line.</dd></div>
+            <div><dt><code>alke.network · app.alke.network</code></dt><dd>Website and app.</dd></div>
+          </dl>
           <div class="bk-rules">
-            <div class="bk-rule do">
+            <div class="alke-card bk-rule">
               <h3>Say</h3>
               <ul>
-                <li><b>Drilling</b> for daily participation: “start your 24-hour drilling session”.</li>
-                <li><b>Rig</b>, <b>vein</b> and <b>depth</b> for the drill itself: “strike a vein”, “grow your rig”.</li>
+                <li><b>Drilling</b> for daily participation: "start your 24-hour drilling session".</li>
+                <li><b>Rig</b>, <b>vein</b> and <b>depth</b> for the drill itself: "strike a vein", "grow your rig".</li>
                 <li><b>Alkers</b> for members, and talk about the community and growing with the network.</li>
                 <li><b>ALKE Rewards</b> for what members build up, always described as provisional.</li>
                 <li>Drilling is app participation: the phone does no computing.</li>
               </ul>
             </div>
-            <div class="bk-rule dont">
+            <div class="alke-card bk-rule">
               <h3>Never say</h3>
               <ul>
-                <li>“Mining”, “downline” or “team earnings”, or that people earn from other people.</li>
+                <li>"Mining", "downline" or "team earnings", or that people earn from other people.</li>
                 <li>What any one member will get: no personal ALKE amounts, prices, values or returns, and no promise of profit. Published network rules, such as the size of the daily Genesis pool, are fine.</li>
-                <li>Anything about exchange listings. Claims open on the post-quantum mainnet.</li>
+                <li>Anything about exchange listings, or comparisons with other coins. Claims open on the post-quantum mainnet.</li>
+                <li>"First", "only" or "most secure".</li>
               </ul>
             </div>
           </div>
-
-          <div class="bk-disclaimer">
-            <p class="bk-role">When rewards come up, include</p>
-            <p>“Participation rewards are provisional. They are not currently transferable or redeemable blockchain coins.”</p>
+          <div class="alke-card alke-card--value bk-disclaimer">
+            <p class="alke-label">When rewards come up, include</p>
+            <p>"Participation rewards are provisional. They are not currently transferable or redeemable blockchain coins."</p>
           </div>
-
-          <p class="small bk-files">Files: <a href="/brand-kit/brand-voice.txt" download>brand-voice.txt</a> · <a href="/brand-kit/glossary.txt" download>glossary.txt</a> (words never translated) · <a href="/brand-kit/HEYGEN-SETUP.txt" download>HEYGEN-SETUP.txt</a> (video setup guide)</p>
+          <p class="bk-files">Files: <a class="textlink" href="/brand-kit/brand-voice.txt" download>brand-voice.txt</a> · <a class="textlink" href="/brand-kit/glossary.txt" download>glossary.txt</a> (words never translated) · <a class="textlink" href="/brand-kit/HEYGEN-SETUP.txt" download>HEYGEN-SETUP.txt</a> (video setup guide)</p>
         </div>
       </section>
 
-      <!-- kedo -->
-      <section class="band kedo" id="kedo" aria-labelledby="kedoTitle">
+      <!-- 07 kedo -->
+      <section class="band" id="kedo" aria-labelledby="kedoTitle">
         <div class="wrap">
           <div class="band-head">
-            <p class="eyebrow">06 · Kedo</p>
-            <h2 class="display" id="kedoTitle">Kedo, the network's AI operator</h2>
-            <p class="lede">Kedo builds, runs and grows the network, under human rules. Kedo's face is the logo: a 9 × 9 dot plate with calm eyes and a status light in the corner. The face shows how Kedo feels; the light shows how the network is.</p>
-            <p class="small bk-note">Kedo has a palette of its own: dark plate, ivory dots, copper light. Show Kedo as drawn here, next to ALKÉ Network, never recoloured in ALKÉ Violet or Fuel Gold. More at <a href="https://kedo.im" target="_blank" rel="noopener">kedo.im</a>.</p>
+            <p class="eyebrow">07 · Kedo</p>
+            <h2 id="kedoTitle">Kedo, ALKÉ's AI operator</h2>
+            <p class="lede">Kedo runs ALKÉ day to day, in the open. The Alkebuleum Foundation is the accountable steward. His face is a grid of lights behind glass, and his rest pose is his logo: an open eye and a winking eye that spell K, with a copper status light.</p>
+            <p class="bk-note">Copper is his, and only his. More at <a class="textlink" href="https://kedo.im" target="_blank" rel="noopener">kedo.im</a>.</p>
           </div>
-
           <div class="kd-hero">
-            <div class="kd-player">
-              <div class="kd-stage" id="kdPlayer" aria-live="polite"></div>
-              <p class="kd-say"><b id="kdName">Hello</b><span id="kdLine">“Welcome in, glad you’re here.”</span></p>
-              <p class="small">Pick an expression below to see it here.</p>
-            </div>
-            <div class="kd-lockups">
-              <figure class="bk-card">
-                <div class="bk-stage kd-dark"><img src="/brand-kit/07-kedo/svg/kedo-lockup-dark-bg.svg" alt="Kedo lockup for dark backgrounds" loading="lazy" /></div>
-                <figcaption><div><b>Lockup</b><span>For dark backgrounds</span></div><div class="bk-dl"><a href="/brand-kit/07-kedo/png/kedo-lockup-dark-bg.png" download>PNG</a><a href="/brand-kit/07-kedo/svg/kedo-lockup-dark-bg.svg" download>SVG</a></div></figcaption>
-              </figure>
-              <figure class="bk-card">
-                <div class="bk-stage kd-light"><img src="/brand-kit/07-kedo/svg/kedo-lockup-light-bg.svg" alt="Kedo lockup for light backgrounds" loading="lazy" /></div>
-                <figcaption><div><b>Lockup</b><span>For light backgrounds</span></div><div class="bk-dl"><a href="/brand-kit/07-kedo/png/kedo-lockup-light-bg.png" download>PNG</a><a href="/brand-kit/07-kedo/svg/kedo-lockup-light-bg.svg" download>SVG</a></div></figcaption>
-              </figure>
-              <figure class="bk-card">
-                <div class="bk-stage kd-dark kd-face-row"><img src="/brand-kit/07-kedo/svg/kedo-face.svg" alt="Kedo face" loading="lazy" /><img class="kd-tiny" src="/brand-kit/07-kedo/svg/kedo-icon-small.svg" alt="Kedo face for small sizes" loading="lazy" /></div>
-                <figcaption><div><b>Face · small sizes</b><span>Avatar, app icon · under 32 px use the 5 × 5 face</span></div><div class="bk-dl"><a href="/brand-kit/07-kedo/png/kedo-face.png" download>Face PNG</a><a href="/brand-kit/07-kedo/svg/kedo-face.svg" download>SVG</a><a href="/brand-kit/07-kedo/svg/kedo-icon-small.svg" download>Small</a></div></figcaption>
-              </figure>
-            </div>
-          </div>
-
-          <h3 class="bk-h3 kd-sub">Twelve expressions, one calm voice</h3>
-          <ul class="kd-faces" id="kdFaces"></ul>
-
-          <h3 class="bk-h3 kd-sub">Network states: severity lives in the light</h3>
-          <ul class="kd-states" id="kdStates"></ul>
-
-          <div class="bk-two kd-build">
-            <div class="bk-rule">
-              <h3>How Kedo is built</h3>
-              <div class="kd-construct">
-                <div id="kdGrid" class="kd-gridview"></div>
-                <ul class="kd-spec">
-                  <li>9 × 9 dot grid</li>
-                  <li>Eyes: 1 × 3 dots, 3 apart</li>
-                  <li>Status light: top right</li>
-                  <li>Plate corners: 22% of the plate</li>
-                  <li>Under 32 px: 5 × 5 face, no light</li>
-                </ul>
+            <div class="kedo-card kd-player">
+              <div class="kedo-glow" aria-hidden="true"></div>
+              <canvas class="kd-face" data-kedo="live" role="img" aria-label="Kedo, ALKÉ's AI operator"></canvas>
+              <div>
+                <p class="alke-label">Kedo · AI operator</p>
+                <p class="kedo-line">Hello, I'm Kedo. I run ALKÉ day to day, in the open.</p>
+                <p class="bk-small" id="kdNow" aria-live="polite">Rest</p>
               </div>
             </div>
-            <div class="bk-rule">
-              <h3>Colours</h3>
-              <ul class="kd-colours">
-                <li><button type="button" data-copy="#0B0F14" style="--c:#0B0F14"><span></span><b>Plate</b><code>#0B0F14</code></button></li>
-                <li><button type="button" data-copy="#F4F0E8" style="--c:#F4F0E8"><span></span><b>Lit dot</b><code>#F4F0E8</code></button></li>
-                <li><button type="button" data-copy="#C46A3B" style="--c:#C46A3B"><span></span><b>Steady</b><code>#C46A3B</code></button></li>
-                <li><button type="button" data-copy="#F2B544" style="--c:#F2B544"><span></span><b>Alert</b><code>#F2B544</code></button></li>
-                <li><button type="button" data-copy="#E5483F" style="--c:#E5483F"><span></span><b>Halted</b><code>#E5483F</code></button></li>
-                <li><button type="button" data-copy="#4A515C" style="--c:#4A515C"><span></span><b>Offline</b><code>#4A515C</code></button></li>
-              </ul>
-              <p class="small">Labels next to Kedo use IBM Plex Mono (<a href="https://fonts.google.com/specimen/IBM+Plex+Mono" target="_blank" rel="noopener">free on Google Fonts</a>).</p>
+            <div>
+              <h3 class="bk-h3">States and expressions</h3>
+              <p class="bk-small">Pick one to see it on his face. Each is in the kit as a PNG.</p>
+              <ul class="kd-picks" id="kdPicks"></ul>
             </div>
           </div>
-
+          <div class="bk-grid kd-files">
+            <figure class="alke-card bk-card">
+              <div class="bk-stage dark"><img class="icon" src="/brand-kit/07-kedo/svg/kedo-mark.svg" width="120" height="120" alt="Kedo's mark" loading="lazy" /></div>
+              <figcaption><div><b>Kedo's mark</b><span>Avatars 32 px and under</span></div><div class="bk-dl"><a href="/brand-kit/07-kedo/kedo-mark.png" download>PNG</a><a href="/brand-kit/07-kedo/svg/kedo-mark.svg" download>SVG</a></div></figcaption>
+            </figure>
+            <figure class="alke-card bk-card bk-wide">
+              <div class="bk-stage dark"><img src="/brand-kit/07-kedo/kedo-card.png" width="1200" height="360" alt="Kedo's card: his face, the label KEDO · AI OPERATOR, and his line" loading="lazy" /></div>
+              <figcaption><div><b>Kedo's card</b><span>Wherever he speaks</span></div><div class="bk-dl"><a href="/brand-kit/07-kedo/kedo-card.png" download>PNG</a></div></figcaption>
+            </figure>
+          </div>
           <div class="bk-rules">
-            <div class="bk-rule do">
+            <div class="alke-card bk-rule">
               <h3>Do</h3>
               <ul>
-                <li>Draw Kedo only as the dot plate: dots on the grid, nothing in between.</li>
-                <li>Use the 12 expressions as they are, and match the face to what Kedo is saying.</li>
-                <li>Show the network's state with the corner light: copper, amber, red or grey.</li>
-                <li>Write Kedo's lines calm, short and in the first person: “I’m on it.”</li>
+                <li>Label him as an AI every time he speaks: "KEDO · AI OPERATOR".</li>
+                <li>Show captions next to him whenever he talks, with a note that the voice is an AI voice.</li>
+                <li>Use his mark for avatars 32 px and under.</li>
+                <li>Keep copper for Kedo alone.</li>
               </ul>
             </div>
-            <div class="bk-rule dont">
+            <div class="alke-card bk-rule">
               <h3>Don't</h3>
               <ul>
-                <li>Give Kedo a body or limbs, or redraw the face as a human or cartoon robot.</li>
-                <li>Show panic, anger or fear. The face stays calm; severity lives in the light.</li>
-                <li>Draw Halted without the red pause bars, or put a face on Offline.</li>
-                <li>Recolour Kedo, or put Kedo's face inside the ALKÉ logo.</li>
+                <li>Let him speak or play sound on his own. He speaks only after someone asks.</li>
+                <li>Say he holds anyone's funds, is legally responsible or gives financial advice.</li>
+                <li>Recolour him, or use copper for anything else.</li>
+                <li>Put his face inside the ALKÉ logo.</li>
               </ul>
             </div>
           </div>
-          <p class="small bk-files">Files: every face, state and lockup as SVG and PNG in the kit's <code>07-kedo</code> folder, plus <a href="/brand-kit/07-kedo/kedo-colours.txt" download>kedo-colours.txt</a>.</p>
+          <p class="bk-files">Files: his mark, card and every state and expression in the kit's <code>07-kedo</code> folder, plus <a class="textlink" href="/brand-kit/07-kedo/kedo-colours.txt" download>kedo-colours.txt</a>.</p>
         </div>
       </section>
 
-      <!-- download again -->
-      <section class="band alt bk-end">
+      <section class="band cta alke-lattice bk-end" aria-labelledby="endTitle">
         <div class="wrap">
-          <h2 class="display">Take the whole kit.</h2>
-          <p class="lede">One ZIP with every logo, font, colour file, background, end card, intro, guide and Kedo file. This page always has the latest version: <a href="/brand/">alke.network/brand</a></p>
+          <h2 id="endTitle">Take the whole kit.</h2>
+          <p class="lede">One ZIP with every logo, font, colour file, background, end card, intro, guide and Kedo file. This page always has the latest version: <a class="textlink" href="/brand/">alke.network/brand</a></p>
           <div class="btns">
-            <a class="btn primary" href="/brand-kit/ALKE-Network-Brand-Kit.zip" download>
+            <a class="alke-btn alke-btn--primary alke-btn--lg" href="/brand-kit/ALKE-Network-Brand-Kit.zip" download>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-              Download full kit (.zip, 14 MB)
+              Download the full kit (.zip)
             </a>
-            <a class="btn" href="/">Visit alke.network</a>
+            <a class="alke-btn alke-btn--secondary alke-btn--lg" href="/">Visit alke.network</a>
           </div>
         </div>
       </section>
@@ -397,8 +365,8 @@
           <p><strong>Not financial advice.</strong> Participation rewards are provisional. They are not currently transferable or redeemable blockchain coins.</p>
         </div>
         <div class="foot-bottom">
-          <span>© 2026 ALKÉ Network</span>
-          <span><a href="/">alke.network</a> · <a href="https://x.com/alke_network" target="_blank" rel="noopener">@alke_network</a></span>
+          <span>Stewarded by the Alkebuleum Foundation.</span>
+          <span>© 2026 ALKÉ Network · <a class="textlink" href="/">alke.network</a> · <a class="textlink" href="https://x.com/alke_network" target="_blank" rel="noopener">@alke_network</a></span>
         </div>
       </div>
     </footer>

@@ -3,7 +3,7 @@ Paste this at the top of a HeyGen script or Video Agent prompt.
 
 WHO WE ARE
 ALKÉ Network is a global community preparing for the next generation of
-digital currency. ALKE is the fuel of the ALKÉ Network and the networks
+digital currency, built for the quantum era. ALKE is the coin of the ALKÉ Network and the networks
 connected to it. Members are called Alkers. Anyone can join for free and
 take part every day in the ALKÉ app.
 
@@ -39,7 +39,13 @@ RULES EVERY VIDEO FOLLOWS
 - Invites are optional. Once the rig-level rules are approved, talk about
   "growing your rig". Never say people earn from other people, and never use
   words like "downline" or "team earnings".
-- Don't use the line "You missed Bitcoin." in videos. It's for the website only.
+- Never compare ALKE with other coins, and never use "You missed Bitcoin."
+
+KEDO
+- Kedo is ALKÉ's AI operator. Always say he is an AI ("Kedo, ALKÉ's AI operator").
+- He runs ALKÉ day to day, in the open. The Alkebuleum Foundation is the
+  accountable steward. Never say Kedo holds funds, is legally responsible or
+  gives financial advice.
 
 CLOSING LINE
 Your place in tomorrow starts here. Join free at alke.network.

@@ -1,20 +1,27 @@
-ALKÉ NETWORK · COLOURS
+ALKÉ NETWORK · COLOURS (the Lattice look)
 
-Night        #0B0717   main background
-Panel        #160E2C   cards, second background
-Ivory        #F7F2E8   main text, light backgrounds
-Mist         #BDB6CC   secondary text
-ALKÉ Violet  #5E3AFF   primary brand colour
-Lilac        #A58BFF   accents on dark backgrounds
-Fuel Gold    #F5B84D   calls to action, key numbers
-Gold Ink     #1C1030   text on gold
+NEUTRALS
+Ink          #0B0F14   page and video ground
+Slate        #262E3A   chips, avatars, Kedo's head
+Cream        #F4F0E8   main text on ink
+Haze         #B9C0C9   secondary text
+Mist         #A9B0BA   quiet text, labels
+Fog          #8C949E   fine print (the lightest grey for small text)
+Paper        #FBFAF6   reading pages
+Graphite     #5B626C   quiet text on paper
 
-GRADIENTS (where HeyGen allows them)
-Logo tile     #7A5CFF -> #5A3AEA -> #3A1FB8   (logo only)
-Gold button   #FFDB8E -> #F7C15C -> #EBA33B   (top to bottom)
+VALUE
+Gold         #F4BB54   what belongs to people (balances, rewards, the coin) and the main action
+Gold light   #FCD27C   hover, highlights, focus ring on dark
+Gold deep    #8A5C0A   gold text on paper
+
+KEDO ONLY
+Copper light #EE9A68   Kedo's label, edge and glow on dark
+Copper       #C46A3B   Kedo on light grounds (large text and fills)
+Copper deep  #8A4522   small Kedo text on paper
 
 PAIRINGS
-- Ivory text on Night for most scenes.
-- Gold Ink text on Fuel Gold for buttons and calls to action.
-- Lilac for highlighted words on dark backgrounds.
-- ALKÉ Violet for shapes and accents, not for long text on Night.
+- Cream text on Ink for most scenes.
+- Ink text on Gold for the main button or call to action. One per scene.
+- Copper only where Kedo is.
+- No violet, no green, no red brand colour. Show success with cream text and a check.

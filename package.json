@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "kedo-assets": "node tools/kedo-assets.mjs"
+    "brand-kit": "node tools/brand-kit/render.mjs"
   },
   "devDependencies": {
     "oxlint": "^1.71.0",

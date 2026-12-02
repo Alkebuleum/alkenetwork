@@ -1,6 +1,8 @@
 import "./tokens.css";
 import "./site.css";
 import { mountLattice } from "./vendor/lattice.js";
+import { setupMenu } from "./menu.js";
+import { mountKedo } from "./kedo-face.js";
 
 /* ============ ALKÉ Network site ============
    alke.network is the welcome page for the ALKÉ web app. A visitor enters
@@ -174,64 +176,11 @@ if (hero && heroCanvas) {
 }
 
 /* ---------- Kedo ----------
-   His face engine loads after the page has rendered, only for the canvases that show him. He wakes
-   the first time he scrolls into view and follows the pointer on desktop. He never speaks here. */
-const kedoCanvases = Array.from(document.querySelectorAll("canvas[data-kedo]"));
-if (kedoCanvases.length) {
-  const load = () => import("./vendor/kedo-presenter.mjs").then(({ default: KedoPresenter }) => {
-    const live = kedoCanvases.map((cv) => {
-      const k = KedoPresenter.create(cv, { headScale: 0.9, speech: false });
-      return { cv, k, awake: false };
-    });
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((list) => list.forEach((e) => {
-        const item = live.find((x) => x.cv === e.target);
-        if (item && e.isIntersecting && !item.awake) { item.awake = true; item.k.wake(); io.unobserve(e.target); }
-      }), { threshold: 0.6 });
-      live.forEach((x) => io.observe(x.cv));
-    } else live.forEach((x) => { x.awake = true; x.k.wake(); });
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !RM) {
-      window.addEventListener("pointermove", (e) => {
-        live.forEach(({ cv, k, awake }) => {
-          if (!awake) return;
-          const r = cv.getBoundingClientRect();
-          const x = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
-          const y = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2);
-          k.follow(Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y)));
-        });
-      }, { passive: true });
-    }
-  }).catch((e) => console.error("ALKÉ site: Kedo didn't load", e));
-  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
-  if (document.readyState === "complete") idle(load);
-  else window.addEventListener("load", () => idle(load), { once: true });
-}
+   His live face in the hero card and the Kedo section (src/kedo-face.js). He never speaks here. */
+mountKedo(Array.from(document.querySelectorAll("canvas[data-kedo]")));
 
-/* ---------- Menu sheet on phones and tablets ----------
-   Full-screen, traps focus, closes with Esc or a link, and returns focus to the menu button. */
-const btn = document.getElementById("navToggle"), menu = document.getElementById("menu");
-const wide = window.matchMedia("(min-width: 1180px)");
-const focusables = () => [btn, ...menu.querySelectorAll("a")];
-const setMenu = (open, refocus) => {
-  btn.setAttribute("aria-expanded", String(open));
-  btn.setAttribute("aria-label", open ? "Close the menu" : "Open the menu");
-  menu.classList.toggle("open", open);
-  document.body.classList.toggle("menu-open", open);
-  if (open) menu.querySelector("a")?.focus();
-  else if (refocus) btn.focus();
-};
-btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true", true));
-menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
-document.addEventListener("keydown", (e) => {
-  if (!menu.classList.contains("open") || wide.matches) return;
-  if (e.key === "Escape") { setMenu(false, true); return; }
-  if (e.key === "Tab") {
-    const f = focusables(), first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
-});
-wide.addEventListener?.("change", () => { if (wide.matches) setMenu(false); });
+/* ---------- Menu sheet on phones and tablets ---------- */
+setupMenu();
 
 /* ---------- Placeholders still waiting on a real link or confirmation ---------- */
 const todos = Array.from(new Set(Array.from(document.querySelectorAll("[data-todo]")).map((e) => e.dataset.todo)));
