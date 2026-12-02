@@ -80,7 +80,9 @@ h3 { font-size: 19px; line-height: 1.25; letter-spacing: -0.01em; }
 .burger .b-close { display: none; }
 .burger[aria-expanded="true"] .b-open { display: none; }
 .burger[aria-expanded="true"] .b-close { display: inline; }
-@media (max-width: 359px) { .lockup b { display: none; } }
+@media (max-width: 379px) { .nav { gap: 8px; } .lockup { gap: 10px; } .lockup b { font-size: 12px; } .open-alke { padding: 0 12px; } }
+@media (max-width: 339px) { .lockup b { display: none; } }
+main > section { overflow-x: clip; }  /* Kedo's glow stays inside its band */
 
 /* Menu: a full-screen ink sheet with the lattice on phones and tablets; inline links on wide screens */
 .menu { display: none; }
