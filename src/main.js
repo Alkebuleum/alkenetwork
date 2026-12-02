@@ -176,50 +176,68 @@ if (hero && heroCanvas) {
   });
 }
 
-/* Once lit, a soft wave of light runs out from the symbol's spine every few seconds, on the lit dots only.
-   Its own small canvas over the lattice, about 30 frames a second, only while the hero is on screen.
-   Off with reduced motion. */
+/* Once lit, the symbol twinkles: now and then a random dot glows a little brighter and fades, mostly on
+   the symbol, sometimes a quiet dot in the lattice around it, like activity on the network. Very few at
+   a time. Its own small canvas over the lattice, about 30 frames a second, only while the hero is on
+   screen. Off with reduced motion. */
 function heroShimmer(hero, base, layout) {
   const cv = document.createElement("canvas");
   cv.className = "hero-lattice";
   cv.setAttribute("aria-hidden", "true");
   base.after(cv);
   const ctx = cv.getContext("2d");
-  const glow = getComputedStyle(document.documentElement).getPropertyValue("--alke-gold-light").trim() || "#FCD27C";
-  let cells = [], cx = 0, half = 1, box = [0, 0, 0, 0], sprite = null, R = 4, running = false, onScreen = true, raf = 0, last = 0, t0 = 0;
+  const css = getComputedStyle(document.documentElement);
+  const gold = css.getPropertyValue("--alke-gold-light").trim() || "#FCD27C";
+  const cream = css.getPropertyValue("--alke-cream").trim() || "#F4F0E8";
+  let lit = [], around = [], box = [0, 0, 0, 0], glow = null, R = 4, dot = 1.6, sparks = [];
+  let running = false, onScreen = true, raf = 0, last = 0, next = 0;
   const measure = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2), w = hero.clientWidth, h = hero.clientHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const o = layout();
-    const s = symbolCells({ pitch: o.pitch, height: o.symbol.height, center: o.symbol.center, weight: o.symbol.weight });
-    cells = [...s.cells.values()].filter((c) => c.cover >= 0.5);
-    cx = s.cx; half = s.halfW || 1;
-    const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y);
-    R = o.pitch * 0.55;
-    box = [Math.min(...xs) - R * 2, Math.min(...ys) - R * 2, Math.max(...xs) + R * 2, Math.max(...ys) + R * 2];
-    // One soft dot of light, drawn once and stamped onto each lit dot.
-    sprite = document.createElement("canvas");
+    const o = layout(), P = o.pitch;
+    const s = symbolCells({ pitch: P, height: o.symbol.height, center: o.symbol.center, weight: o.symbol.weight });
+    const all = [...s.cells.values()];
+    lit = all.filter((c) => c.cover >= 0.5);
+    const taken = new Set(all.map((c) => c.i + "," + c.j));
+    const is = lit.map((c) => c.i), js = lit.map((c) => c.j);
+    const i0 = Math.max(0, Math.min(...is) - 2), i1 = Math.max(...is) + 2, j0 = Math.max(0, Math.min(...js) - 4), j1 = Math.max(...js) + 4;
+    around = [];
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      if (taken.has(i + "," + j)) continue;
+      const x = (i + 0.5) * P, y = (j + 0.5) * P;
+      if (x < w && y < h) around.push({ x, y });
+    }
+    R = P * 0.55; dot = P * 0.12;
+    box = [(i0 - 1) * P, (j0 - 1) * P, (i1 + 2) * P, (j1 + 2) * P];
+    // A soft dot of light, drawn once and stamped where a symbol dot twinkles.
+    glow = document.createElement("canvas");
     const n = Math.ceil(R * 2 * dpr);
-    sprite.width = sprite.height = n;
-    const g = sprite.getContext("2d"), grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
-    grad.addColorStop(0, glow); grad.addColorStop(0.35, glow); grad.addColorStop(1, "rgba(252,210,124,0)");
+    glow.width = glow.height = n;
+    const g = glow.getContext("2d"), grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    grad.addColorStop(0, gold); grad.addColorStop(0.3, gold); grad.addColorStop(1, "rgba(252,210,124,0)");
     g.fillStyle = grad; g.fillRect(0, 0, n, n);
+    sparks = [];
   };
-  const PERIOD = 6.5, WIDTH = 0.2, PEAK = 0.42;
+  const spawn = (now) => {
+    const onSymbol = Math.random() < 0.7, pool = onSymbol ? lit : around;
+    if (!pool.length) return;
+    const c = pool[(Math.random() * pool.length) | 0];
+    sparks.push({ x: c.x, y: c.y, onSymbol, born: now, life: 1400 + Math.random() * 1200, peak: onSymbol ? 0.28 + Math.random() * 0.17 : 0.18 + Math.random() * 0.12 });
+  };
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     if (now - last < 33) return;
     last = now;
+    // About one new twinkle a second, never more than three at once.
+    if (now >= next && sparks.length < 3) { spawn(now); next = now + 600 + Math.random() * 900; }
     ctx.clearRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
-    // The wave's front, in spine-to-edge units: it crosses the symbol, then rests a little before the next.
-    const front = (((now - t0) / 1000) % PERIOD) / PERIOD * 1.9 - 0.25;
-    for (const c of cells) {
-      const d = Math.abs(c.x - cx) / half, k = (d - front) / WIDTH;
-      const a = PEAK * Math.exp(-k * k);
-      if (a < 0.02) continue;
+    sparks = sparks.filter((s) => now - s.born < s.life);
+    for (const s of sparks) {
+      const a = s.peak * Math.sin(Math.PI * (now - s.born) / s.life);
       ctx.globalAlpha = a;
-      ctx.drawImage(sprite, c.x - R, c.y - R, R * 2, R * 2);
+      if (s.onSymbol) ctx.drawImage(glow, s.x - R, s.y - R, R * 2, R * 2);
+      else { ctx.fillStyle = cream; ctx.beginPath(); ctx.arc(s.x, s.y, dot, 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   };
@@ -230,7 +248,7 @@ function heroShimmer(hero, base, layout) {
   };
   if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
   measure();
-  return { measure, start() { measure(); t0 = performance.now(); running = true; sync(); } };
+  return { measure, start() { measure(); running = true; sync(); } };
 }
 
 /* ---------- Kedo ----------
