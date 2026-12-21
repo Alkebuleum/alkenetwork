@@ -666,7 +666,9 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
 .ah-webcol .alke-btn { width: 100%; }
 .ah-webcol span { font-size: 14px; color: var(--alke-fog); text-align: center; }
 @media (max-width: 767px) {
-  .ah-grid { gap: 72px; padding-top: 14px; }  /* the fold falls just under the drill card, as in the mockup */
+  .ah-grid { gap: 72px; padding-top: 14px; }
+  .ah-copy:has(.ah-invited[hidden]) { padding-top: 36px; }
+  .ah-grid:has(.ah-invited[hidden]) { gap: 140px; }  /* and the picture still starts at the drill card */  /* no invite line: the title gets room under the top bar */  /* the fold falls just under the drill card, as in the mockup */
   .ah-copy { gap: 16px; }
   .ah-eyebrow, .ah-checks { display: none; }
   .ah-h1 { font-size: 40px; line-height: 1.04; }
