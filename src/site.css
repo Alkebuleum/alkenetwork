@@ -571,3 +571,12 @@ body.menu-open .top { background: var(--g-bg); }
 .holders-box { border-radius: 20px; }
 footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gradient(180deg, var(--g-bg), #08090B); }
 .foot-h { color: var(--g-gold); }
+
+/* Get the app (main.js): above each join form, the phone apps; the form is the web way in. */
+.get-app { display: flex; flex-direction: column; gap: 10px; max-width: 620px; margin-top: 16px; }
+.get-app-row { display: flex; flex-direction: column; gap: 10px; }
+.get-app-row .alke-btn { width: 100%; min-height: 54px; border-radius: 16px; }
+@media (min-width: 640px) { .get-app-row { flex-direction: row; } .get-app-row .alke-btn { width: auto; flex: 1; } }
+.get-app-open { align-self: flex-start; font-size: 15px; }
+.get-app-or { margin: 10px 0 0; font-size: 15px; color: var(--alke-haze); }
+.get-app + .join { margin-top: 4px; }

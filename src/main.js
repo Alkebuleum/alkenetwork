@@ -44,6 +44,60 @@ if (invite) {
   });
 }
 
+/* ---------- Get the app (owner, 20 Dec 2026) ----------
+   Above each join form: the ALKÉ Network app for Android and iPhone, the
+   visitor's own phone first; the email form stays as the web way in. An
+   invite goes with every path, so the app shows who invited them at sign-up:
+     Android  the Play link's referrer "ref=CODE" (Play install referrer)
+     iPhone   "alke-ref:CODE" on the clipboard, then the App Store (read once)
+     has it   nuru://join?ref=CODE opens the app with the code
+     web      the email form hands the code to app.alke.network (below) */
+const PLAY = "https://play.google.com/store/apps/details?id=com.alkebuleum.nuru";
+const APP_STORE = "https://apps.apple.com/us/app/nuru-web3-intelligence/id6776738107";
+const ua = navigator.userAgent || "";
+const onAndroid = /Android/i.test(ua);
+const onIphone = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const playUrl = PLAY + (invite ? "&referrer=" + encodeURIComponent("ref=" + invite) : "");
+const openUrl = "nuru://join" + (invite ? "?ref=" + encodeURIComponent(invite) : "");
+const toAppStore = (e) => {
+  if (!invite || !navigator.clipboard) return; // the plain link does it
+  e.preventDefault();
+  const go = () => { location.href = APP_STORE; };
+  navigator.clipboard.writeText("alke-ref:" + invite).then(go, go);
+};
+document.querySelectorAll("form.join").forEach((form) => {
+  const box = document.createElement("div");
+  box.className = "get-app";
+  const android = Object.assign(document.createElement("a"), { href: playUrl, textContent: "Get the app for Android" });
+  const iphone = Object.assign(document.createElement("a"), { href: APP_STORE, textContent: "Get the app for iPhone" });
+  iphone.addEventListener("click", toAppStore);
+  // Their own phone first and gold; elsewhere both side by side.
+  const mine = onIphone ? iphone : onAndroid ? android : null;
+  const other = mine === iphone ? android : iphone;
+  const btns = document.createElement("div");
+  btns.className = "get-app-row";
+  for (const [a, main] of [[mine || android, !!mine], [mine ? other : iphone, false]]) {
+    a.className = "alke-btn alke-btn--lg " + (main ? "alke-btn--primary" : "alke-btn--secondary");
+    btns.append(a);
+  }
+  box.append(btns);
+  if (onAndroid || onIphone) {
+    const open = Object.assign(document.createElement("a"), { href: openUrl, className: "textlink get-app-open", textContent: "Already have the app? Open it" });
+    box.append(open);
+  }
+  const or = Object.assign(document.createElement("p"), { className: "get-app-or", textContent: "Or start on the web:" });
+  box.append(or);
+  form.before(box);
+  // On a phone the app is the main way in: the web button steps back (one gold action).
+  if (onAndroid || onIphone) {
+    const submit = form.querySelector("button[type=submit]");
+    submit?.classList.replace("alke-btn--primary", "alke-btn--secondary");
+  }
+  // The invite line belongs above all three ways in.
+  const line = form.querySelector(".invited");
+  if (line && !line.hidden) box.prepend(line);
+});
+
 /* Live global activity stays hidden until we switch it on (VITE_SHOW_LIVE=1). */
 if (import.meta.env.VITE_SHOW_LIVE === "1") document.getElementById("live")?.removeAttribute("hidden");
 
