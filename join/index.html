@@ -38,7 +38,8 @@
       (function () {
         var q = new URLSearchParams(location.search);
         var code = q.get("ref") || q.get("invite") || "";
-        location.replace("/" + (code ? "?invite=" + encodeURIComponent(code) : "") + location.hash);
+        var n = q.get("n") || "";
+        location.replace("/" + (code ? "?invite=" + encodeURIComponent(code) + (n ? "&n=" + encodeURIComponent(n) : "") : "") + location.hash);
       })();
     </script>
     <style>

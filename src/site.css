@@ -656,18 +656,22 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
 @media (min-width: 1024px) { .ah-shot img { width: 340px; } }
 .ah .hero-fine { position: relative; z-index: 1; margin: 32px 0 0; padding-bottom: 40px; }
 
-/* Phones: keep the words short above the fold so the app picture shows, as in the mockup.
-   The ticks move under the picture; the eyebrow steps aside when the invite line shows. */
-.ah-checks--phone { display: none; }
+/* Hero, as the owner's mockup A (20 Dec 2026). */
+.ah-invited { padding: 6px 14px 6px 6px; gap: 10px; }
+.ah-invited .ah-av { width: 28px; height: 28px; border-radius: 50%; background: var(--g-violet); color: var(--alke-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+.ah-invited .ah-av:empty::before { content: "✦"; font-size: 13px; }
+.ah-who b { color: var(--alke-cream); font-weight: 600; }
+.ah-note { margin: 0; font-size: 13px; color: var(--alke-fog); }
+.ah-webcol { display: flex; flex-direction: column; gap: 10px; flex: 1 1 260px; max-width: 330px; }
+.ah-webcol .alke-btn { width: 100%; }
+.ah-webcol span { font-size: 14px; color: var(--alke-fog); text-align: center; }
 @media (max-width: 767px) {
-  .ah-grid { gap: 28px; padding-top: 16px; }
+  .ah-grid { gap: 36px; padding-top: 14px; }
   .ah-copy { gap: 16px; }
-  .ah-invited:not([hidden]) ~ .ah-eyebrow { display: none; }
-  .ah-h1 { font-size: 40px; }
-  .ah-sub { font-size: 16px; line-height: 1.45; }
-  .ah-phone { gap: 14px; margin-top: 0; }
-  .ah-open { font-size: 14px; }
-  .ah-checks--wide { display: none; }
-  .ah-checks--phone { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .ah-eyebrow, .ah-checks { display: none; }
+  .ah-h1 { font-size: 40px; line-height: 1.04; }
+  .ah-sub { font-size: 17px; line-height: 1.45; }
+  .ah-phone { gap: 16px; margin-top: 4px; }
   .ah-shot img { width: 250px; border-radius: 34px; border-width: 6px; }
+  .ah .hero-fine { margin-top: 24px; }
 }

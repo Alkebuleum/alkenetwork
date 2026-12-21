@@ -22,6 +22,10 @@ const store = {
   set(v) { try { sessionStorage.setItem(INVITE_KEY, v); } catch { /* private mode: kept in memory below */ } },
 };
 let invite = store.get();
+// The inviter's first name, when their link carries it (n=, added by the app): shown, never trusted.
+const INVITER_KEY = "alke.inviter";
+const normName = (s) => String(s || "").trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'-]/gu, "").slice(0, 20);
+let inviter = (() => { try { return sessionStorage.getItem(INVITER_KEY) || ""; } catch { return ""; } })();
 {
   const path = /^\/join\/([^/?#]+)/i.exec(location.pathname);
   const q = new URLSearchParams(location.search);
@@ -29,8 +33,11 @@ let invite = store.get();
   if (code) {
     invite = code;
     store.set(code);
+    inviter = normName(q.get("n"));
+    try { sessionStorage.setItem(INVITER_KEY, inviter); } catch { /* private mode */ }
     q.delete("invite");
     q.delete("ref");
+    q.delete("n");
     const rest = q.toString();
     history.replaceState(null, "", "/" + (rest ? "?" + rest : "") + location.hash);
   } else if (location.pathname !== "/") {
@@ -67,8 +74,11 @@ const toAppStore = (e) => {
 const asPlay = (a) => { if (a) a.href = playUrl; };
 const asIos = (a) => { if (a) { a.href = APP_STORE; a.addEventListener("click", toAppStore); } };
 const byId = (id) => document.getElementById(id);
-["deskPlay", "joinPlay"].forEach((id) => asPlay(byId(id)));
-["deskIos", "joinIos"].forEach((id) => asIos(byId(id)));
+asPlay(byId("joinPlay"));
+asIos(byId("joinIos"));
+// The web way in: the app's sign-up, with the invite kept for the profile step (?invite=).
+const webUrl = APP + "/sign-up" + (invite ? "?invite=" + encodeURIComponent(invite) : "");
+["getWeb", "startWeb"].forEach((id) => { const a = byId(id); if (a) a.href = webUrl; });
 {
   const mine = byId("getMine"), other = byId("getOther");
   if (onIphone && mine && other) {
@@ -81,12 +91,23 @@ const byId = (id) => document.getElementById(id);
     asPlay(mine);
     asIos(other);
   }
-  const open = byId("openApp");
-  if (open && (onAndroid || onIphone)) {
-    open.href = "nuru://join" + (invite ? "?ref=" + encodeURIComponent(invite) : "");
-    open.hidden = false;
+  // "Ama invited you", with her letter; without a name, a plain line. Text only, never HTML from the link.
+  if (invite) {
+    document.querySelectorAll(".ah-invited").forEach((p) => {
+      const who = p.querySelector(".ah-who"), av = p.querySelector(".ah-av");
+      if (inviter) {
+        av.textContent = inviter[0].toUpperCase();
+        const b = document.createElement("b");
+        b.textContent = inviter;
+        who.replaceChildren(b, " invited you");
+      }
+      p.hidden = false;
+    });
+    document.querySelectorAll(".ah-note").forEach((n) => {
+      n.textContent = (inviter ? inviter + "'s invite" : "Your invite") + " goes with you: the app shows it when you sign up.";
+      n.hidden = false;
+    });
   }
-  if (invite) document.querySelectorAll(".ah-invited").forEach((p) => { p.hidden = false; });
 }
 
 /* Live global activity stays hidden until we switch it on (VITE_SHOW_LIVE=1). */
