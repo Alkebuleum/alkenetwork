@@ -45,9 +45,9 @@ if (invite) {
 }
 
 /* ---------- Get the app (owner, 20 Dec 2026) ----------
-   Above each join form: the ALKÉ Network app for Android and iPhone, the
-   visitor's own phone first; the email form stays as the web way in. An
-   invite goes with every path, so the app shows who invited them at sign-up:
+   The hero shows phones the app for their own phone first (gold), the other store
+   and the web as links; computers get a QR code and the web sign-up. An invite goes
+   with every path, so the app shows who invited them at sign-up:
      Android  the Play link's referrer "ref=CODE" (Play install referrer)
      iPhone   "alke-ref:CODE" on the clipboard, then the App Store (read once)
      has it   nuru://join?ref=CODE opens the app with the code
@@ -58,45 +58,36 @@ const ua = navigator.userAgent || "";
 const onAndroid = /Android/i.test(ua);
 const onIphone = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const playUrl = PLAY + (invite ? "&referrer=" + encodeURIComponent("ref=" + invite) : "");
-const openUrl = "nuru://join" + (invite ? "?ref=" + encodeURIComponent(invite) : "");
 const toAppStore = (e) => {
   if (!invite || !navigator.clipboard) return; // the plain link does it
   e.preventDefault();
   const go = () => { location.href = APP_STORE; };
   navigator.clipboard.writeText("alke-ref:" + invite).then(go, go);
 };
-document.querySelectorAll("form.join").forEach((form) => {
-  const box = document.createElement("div");
-  box.className = "get-app";
-  const android = Object.assign(document.createElement("a"), { href: playUrl, textContent: "Get the app for Android" });
-  const iphone = Object.assign(document.createElement("a"), { href: APP_STORE, textContent: "Get the app for iPhone" });
-  iphone.addEventListener("click", toAppStore);
-  // Their own phone first and gold; elsewhere both side by side.
-  const mine = onIphone ? iphone : onAndroid ? android : null;
-  const other = mine === iphone ? android : iphone;
-  const btns = document.createElement("div");
-  btns.className = "get-app-row";
-  for (const [a, main] of [[mine || android, !!mine], [mine ? other : iphone, false]]) {
-    a.className = "alke-btn alke-btn--lg " + (main ? "alke-btn--primary" : "alke-btn--secondary");
-    btns.append(a);
+const asPlay = (a) => { if (a) a.href = playUrl; };
+const asIos = (a) => { if (a) { a.href = APP_STORE; a.addEventListener("click", toAppStore); } };
+const byId = (id) => document.getElementById(id);
+["deskPlay", "joinPlay"].forEach((id) => asPlay(byId(id)));
+["deskIos", "joinIos"].forEach((id) => asIos(byId(id)));
+{
+  const mine = byId("getMine"), other = byId("getOther");
+  if (onIphone && mine && other) {
+    asIos(mine);
+    mine.querySelector("span").textContent = "Download on the App Store";
+    mine.querySelector("svg").outerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2 1.6-3 1.7-3-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.5.6 2.6.6 1.8-1 2.4-2c.8-1.1 1.1-2.2 1.1-2.3 0 0-2.1-.8-2.1-3.1zM14.5 6.6c.5-.7.9-1.6.8-2.6-.8 0-1.8.5-2.4 1.2-.5.6-1 1.6-.8 2.5.9.1 1.8-.4 2.4-1.1z"/></svg>';
+    asPlay(other);
+    other.textContent = "On Android? Google Play";
+  } else {
+    asPlay(mine);
+    asIos(other);
   }
-  box.append(btns);
-  if (onAndroid || onIphone) {
-    const open = Object.assign(document.createElement("a"), { href: openUrl, className: "textlink get-app-open", textContent: "Already have the app? Open it" });
-    box.append(open);
+  const open = byId("openApp");
+  if (open && (onAndroid || onIphone)) {
+    open.href = "nuru://join" + (invite ? "?ref=" + encodeURIComponent(invite) : "");
+    open.hidden = false;
   }
-  const or = Object.assign(document.createElement("p"), { className: "get-app-or", textContent: "Or start on the web:" });
-  box.append(or);
-  form.before(box);
-  // On a phone the app is the main way in: the web button steps back (one gold action).
-  if (onAndroid || onIphone) {
-    const submit = form.querySelector("button[type=submit]");
-    submit?.classList.replace("alke-btn--primary", "alke-btn--secondary");
-  }
-  // The invite line belongs above all three ways in.
-  const line = form.querySelector(".invited");
-  if (line && !line.hidden) box.prepend(line);
-});
+  if (invite) document.querySelectorAll(".ah-invited").forEach((p) => { p.hidden = false; });
+}
 
 /* Live global activity stays hidden until we switch it on (VITE_SHOW_LIVE=1). */
 if (import.meta.env.VITE_SHOW_LIVE === "1") document.getElementById("live")?.removeAttribute("hidden");

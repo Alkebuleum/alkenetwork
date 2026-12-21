@@ -59,7 +59,7 @@
         <div class="nav-cta">
           <!-- Signed out: the app's sign-in (a signed-out visitor sent to the app root comes straight back here).
                Signed in: the app. src/main.js switches it. -->
-          <a class="alke-btn alke-btn--primary open-alke" href="https://app.alke.network/sign-in" data-app="/sign-in" data-app-member="/">Open ALKÉ</a>
+          <a class="alke-btn alke-btn--secondary open-alke" href="https://app.alke.network/sign-in" data-app="/sign-in" data-app-member="/">Open ALKÉ</a>
           <button class="burger" id="navToggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b-open" d="M4 7h16M4 12h16M4 17h16"/><path class="b-close" d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
@@ -68,47 +68,52 @@
     </header>
 
     <main id="main">
-      <section class="hero alke-lattice" id="top" aria-labelledby="heroTitle">
-        <!-- The lattice and the lit ALKÉ symbol (src/vendor/lattice.js). Without JavaScript the CSS dots show. -->
-        <canvas class="hero-lattice" aria-hidden="true"></canvas>
-        <div class="wrap hero-grid">
-          <div class="hero-head">
-            <p class="eyebrow eyebrow--mark">Built for the quantum era</p>
-            <h1 class="hero-h1" id="heroTitle"><span>The Next</span> <span class="hl">Billion Network.</span></h1>
-            <p class="lede hero-sub">Start drilling for free ALKE Rewards. Invite friends to drill deeper.</p>
-          </div>
+      <section class="hero ah" id="top" aria-labelledby="heroTitle">
+        <div class="wrap ah-grid">
+          <div class="ah-copy">
+            <p class="ah-invited" hidden><span aria-hidden="true">✦</span> You've been invited. It comes with you.</p>
+            <p class="ah-eyebrow">FREE · ANDROID, IPHONE AND WEB</p>
+            <h1 class="ah-h1" id="heroTitle">The Next <span>Billion Network.</span></h1>
+            <p class="ah-sub">Tap once a day to drill ALKE for free. Your drill runs for 24 hours while you live your life: strike veins to grow your share of the daily pool, and invite friends to drill deeper.</p>
 
-          <aside class="kedo-card hero-kedo" aria-label="Kedo, ALKÉ's AI operator">
-            <div class="kedo-glow" aria-hidden="true"></div>
-            <canvas class="kedo-face" data-kedo="live" role="img" aria-label="Kedo, ALKÉ's AI operator"></canvas>
-            <div>
-              <p class="alke-label">Kedo · AI operator</p>
-              <p class="kedo-line">Hello, I'm Kedo. I run ALKÉ day to day, in the open.</p>
-            </div>
-          </aside>
-
-          <div class="hero-act">
-            <form class="join" action="https://app.alke.network/sign-up" method="get" novalidate>
-              <p class="invited" hidden></p>
-              <label class="alke-label" for="emailTop">Email address</label>
-              <div class="join-row">
-                <input id="emailTop" type="email" inputmode="email" autocomplete="email" required>
-                <button class="alke-btn alke-btn--primary alke-btn--lg" type="submit">Start drilling for free</button>
+            <!-- Phones: the app for this phone first (gold); the other store and the web as links. src/main.js points them. -->
+            <div class="ah-phone">
+              <a class="alke-btn alke-btn--primary alke-btn--lg ah-store" id="getMine" href="https://play.google.com/store/apps/details?id=com.alkebuleum.nuru"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.6c0-.8.9-1.3 1.6-.9l13.2 8.4c.6.4.6 1.4 0 1.8L6.6 21.3c-.7.4-1.6-.1-1.6-.9z"/></svg><span>Get it on Google Play</span></a>
+              <div class="ah-links">
+                <a class="textlink" id="getOther" href="https://apps.apple.com/us/app/nuru-web3-intelligence/id6776738107">On iPhone? App Store</a>
+                <a class="textlink quiet" href="#join">Use the web</a>
               </div>
-              <p class="join-msg" role="status" aria-live="polite"></p>
-            </form>
-            <div class="hero-more">
-              <a class="alke-btn alke-btn--secondary alke-btn--lg" href="#kedo">Meet Kedo</a>
-              <a class="textlink" href="#series">Watch the 5-minute series</a>
+              <a class="textlink quiet ah-open" id="openApp" href="nuru://join" hidden>Already have the app? Open it</a>
             </div>
-            <dl class="strip">
-              <div class="strip-pool"><dt>Daily genesis pool</dt><dd class="alke-value">30,000 ALKE</dd></div>
-              <div class="strip-extra"><dt>Operator</dt><dd class="strip-kedo">Kedo · AI</dd></div>
-              <div class="strip-extra"><dt>Steward</dt><dd>Alkebuleum Foundation</dd></div>
-            </dl>
-            <p class="hero-fine">Prelaunch rewards are provisional. Eligible rewards become claimable as ALKE on the future post-quantum mainnet when distribution opens, subject to eligibility and conversion rules. Future value is not guaranteed.</p>
+
+            <!-- Computers: scan for the app, or start on the web with an email. -->
+            <div class="ah-desk">
+              <div class="ah-qr">
+                <img src="/qr-get-app.svg" width="96" height="96" alt="QR code: open alke.network on your phone to get the app" />
+                <div><b>Get the app</b><span>Scan with your phone. Android and iPhone.</span>
+                  <span class="ah-stores"><a class="textlink" id="deskPlay" href="https://play.google.com/store/apps/details?id=com.alkebuleum.nuru">Google Play</a> · <a class="textlink" id="deskIos" href="https://apps.apple.com/us/app/nuru-web3-intelligence/id6776738107">App Store</a></span></div>
+              </div>
+              <form class="join ah-web" action="https://app.alke.network/sign-up" method="get" novalidate>
+                <label class="alke-label" for="emailTop">Or start on the web</label>
+                <div class="join-row">
+                  <input id="emailTop" type="email" inputmode="email" autocomplete="email" placeholder="Your email" required>
+                  <button class="alke-btn alke-btn--primary alke-btn--lg" type="submit">Start on the web</button>
+                </div>
+                <p class="join-msg" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <ul class="ah-checks">
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No purchase</li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No crypto wallet needed</li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Your phone does no computing</li>
+            </ul>
           </div>
+          <figure class="ah-shot">
+            <img src="/shots/alke-app-home.webp" width="390" height="844" fetchpriority="high" alt="The ALKÉ Network app's Home: your wallet, the daily drill, apps and chats" />
+          </figure>
         </div>
+        <div class="wrap"><p class="hero-fine">Prelaunch rewards are provisional. Eligible rewards become claimable as ALKE on the future post-quantum mainnet when distribution opens, subject to eligibility and conversion rules. Future value is not guaranteed.</p></div>
       </section>
 
       <!-- Live global activity: hidden until there is real, verified activity to show.
@@ -455,6 +460,7 @@
             </div>
             <p class="join-msg" role="status" aria-live="polite"></p>
           </form>
+          <p class="cta-apps">Or get the app: <a class="textlink" id="joinPlay" href="https://play.google.com/store/apps/details?id=com.alkebuleum.nuru">Google Play</a> · <a class="textlink" id="joinIos" href="https://apps.apple.com/us/app/nuru-web3-intelligence/id6776738107">App Store</a></p>
           <p class="trust"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No payment required. No crypto wallet needed to get started.</p>
           </div>
         </div>

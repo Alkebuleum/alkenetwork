@@ -572,11 +572,86 @@ body.menu-open .top { background: var(--g-bg); }
 footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gradient(180deg, var(--g-bg), #08090B); }
 .foot-h { color: var(--g-gold); }
 
-/* Get the app (main.js): above each join form, the phone apps; the form is the web way in. */
-.get-app { display: flex; flex-direction: column; gap: 10px; max-width: 620px; margin-top: 16px; }
-.get-app-row { display: flex; flex-direction: column; gap: 10px; }
-.get-app-row .alke-btn { width: 100%; min-height: 54px; border-radius: 16px; }
-@media (min-width: 640px) { .get-app-row { flex-direction: row; } .get-app-row .alke-btn { width: auto; flex: 1; } }
-.get-app-open { align-self: flex-start; font-size: 15px; }
-.get-app-or { margin: 10px 0 0; font-size: 15px; color: var(--alke-haze); }
-.get-app + .join { margin-top: 4px; }
+/* ============ The app's look (owner, 20 Dec 2026) ============
+   alke.network looks like the ALKÉ Network app: ink pages, card surfaces, gold only for
+   money and the one main action, violet for people, copper for Kedo. This layer comes
+   last and wins over the graphite one above. */
+:root {
+  --g-bg: #0B0F14; --g-surface: #131A22; --g-surface-2: #1C242F; --g-well: #1A222D;
+  --g-border: rgba(244, 240, 232, 0.06); --g-border-2: rgba(244, 240, 232, 0.12);
+  --g-gold: #F4BB54; --g-gold-press: #FCD27C; --g-ink-on: #0B0F14;
+  --g-violet: #A693FF; --g-violet-text: #C3B5FF; --g-violet-soft: rgba(166, 147, 255, 0.14); --g-violet-line: rgba(166, 147, 255, 0.3);
+  --alke-lattice-color: rgba(244, 240, 232, 0.075); --alke-lattice-pitch: 12px; --alke-lattice-dot: 1px;
+  --alke-radius-card: 20px; --alke-radius-button: 16px;
+}
+/* Gold steps back: eyebrows, numbers, icons and frames go quiet. */
+.eyebrow, #community .eyebrow, #live .eyebrow { color: var(--alke-mist); }
+.eyebrow::before, .eyebrow--mark::before { display: none; }
+#how::before, #rewards::before, #roadmap::before { background: none; }
+.alke-btn { border-radius: 16px; }
+.alke-btn--primary { box-shadow: none; }
+.alke-btn--primary:hover { box-shadow: none; }
+.alke-btn--secondary { background: var(--g-surface-2); border-color: transparent; color: var(--alke-cream); }
+.alke-btn--secondary:hover { background: #222B37; border-color: transparent; }
+.alke-card--value, .alke-card--gold { border-color: var(--g-border); background: var(--g-surface); }
+.alke-card--value:hover, .alke-card--gold:hover { border-color: var(--g-border-2); }
+.alke-card--gold .chip, .chip--live { background: var(--g-violet-soft); color: var(--g-violet-text); }
+.chip--dev { background: transparent; }
+.way.main h3 svg, .alke-card--gold h3 svg, .alke-card--gold > svg, .ic-gold { background: var(--g-surface-2) !important; color: var(--alke-cream) !important; box-shadow: none !important; }
+.step-n { background: var(--g-surface-2); color: var(--alke-cream); box-shadow: none; }
+.alke-card--value .ticks li::before, .alke-card--gold .ticks li::before { background: var(--alke-cream); }
+.ep-play { background: var(--alke-cream); color: var(--alke-ink); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+.phone-col::before { background: radial-gradient(circle, rgba(166, 147, 255, 0.12), transparent 70%); }
+.story-close { border-color: var(--g-border); background: var(--g-surface); }
+.story-line .soft, .cta h2 .soft { color: var(--alke-haze); }
+.road li:has(.chip--live) { background: none; }
+.faq details[open] summary svg, .trust svg { color: var(--alke-cream); }
+.cta .wrap > .cta-panel { border-color: var(--g-border); background: radial-gradient(560px 380px at 0% 100%, rgba(166, 147, 255, 0.1), transparent 65%), var(--g-surface); }
+.foot-h { color: var(--alke-mist); }
+.invited { background: #2E2856; border: 0; color: var(--g-violet-text); border-radius: 999px; }
+.invited::before { background: var(--g-violet); border-radius: 50%; }
+.cta-apps { margin: 14px 0 0; font-size: 15px; color: var(--alke-haze); }
+.textlink.quiet { color: var(--alke-mist); }
+
+/* Hero: what ALKÉ is in one look, then the app for this phone (or a QR code and the web on a computer). */
+.ah { position: relative; overflow: hidden; border-bottom: 0; background-color: var(--g-bg);
+  background-image: radial-gradient(circle, var(--alke-lattice-color) 1px, rgba(244, 240, 232, 0) 1.6px); background-size: 12px 12px; }
+.ah::before { content: ""; position: absolute; left: 0; right: 0; top: 220px; bottom: 0; pointer-events: none; background: linear-gradient(rgba(11, 15, 20, 0), var(--g-bg) 70%); }
+.ah::after { display: none; }
+.ah-grid { position: relative; z-index: 1; display: grid; gap: 40px; padding-top: 24px; }
+@media (min-width: 1024px) { .ah-grid { grid-template-columns: minmax(0, 1fr) 356px; gap: 72px; padding-top: 56px; align-items: start; } }
+.ah-copy { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+@media (min-width: 1024px) { .ah-copy { padding-top: 32px; } }
+.ah-invited { align-self: flex-start; display: flex; gap: 8px; align-items: center; margin: 0; padding: 8px 14px; border-radius: 999px; background: #2E2856; color: var(--g-violet-text); font-size: 14px; }
+.ah-invited span { color: var(--g-violet); }
+.ah-eyebrow { margin: 0; font: 500 12px/1.3 var(--alke-font-mono); letter-spacing: 0.1em; color: var(--alke-mist); }
+.ah-h1 { margin: 0; font-size: clamp(42px, 6vw, 76px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; }
+.ah-h1 span { display: block; color: var(--alke-haze); }
+.ah-sub { margin: 0; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: var(--alke-haze); max-width: 580px; }
+.ah-phone { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
+.ah-store { width: 100%; gap: 10px; min-height: 56px; }
+.ah-links { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
+.ah-open { font-size: 15px; align-self: flex-start; }
+.ah-desk { display: none; }
+@media (min-width: 768px) {
+  .ah-phone { display: none; }
+  .ah-desk { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 4px; }
+}
+.ah-qr { display: flex; gap: 16px; align-items: center; padding: 12px 18px 12px 12px; border-radius: 20px; background: var(--g-surface); }
+.ah-qr img { display: block; border-radius: 12px; }
+.ah-qr div { display: flex; flex-direction: column; gap: 4px; max-width: 210px; }
+.ah-qr b { font-size: 17px; font-weight: 600; }
+.ah-qr span { font-size: 14px; color: var(--alke-mist); }
+.ah-stores { margin-top: 2px; }
+.ah-web { flex: 1 1 320px; margin: 0; max-width: 440px; }
+.ah-web .join-row { flex-direction: column; }
+.ah-web .alke-btn { width: 100%; }
+.ah-checks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 15px; color: var(--alke-haze); }
+.ah-checks li { display: flex; gap: 8px; align-items: center; }
+.ah-checks svg { color: var(--alke-cream); flex: none; }
+.ah-shot { position: relative; margin: 0; justify-self: center; }
+.ah-shot::before { content: ""; position: absolute; left: 50%; top: 40%; width: 520px; height: 520px; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(244, 187, 84, 0.12), rgba(166, 147, 255, 0.06) 55%, transparent); }
+.ah-shot img { display: block; width: min(300px, 76vw); height: auto; border-radius: 40px; border: 8px solid var(--g-surface-2); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); }
+@media (min-width: 1024px) { .ah-shot img { width: 340px; } }
+.ah .hero-fine { position: relative; z-index: 1; margin: 32px 0 0; padding-bottom: 40px; }
