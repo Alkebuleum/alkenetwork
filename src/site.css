@@ -655,3 +655,19 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
 .ah-shot img { display: block; width: min(300px, 76vw); height: auto; border-radius: 40px; border: 8px solid var(--g-surface-2); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); }
 @media (min-width: 1024px) { .ah-shot img { width: 340px; } }
 .ah .hero-fine { position: relative; z-index: 1; margin: 32px 0 0; padding-bottom: 40px; }
+
+/* Phones: keep the words short above the fold so the app picture shows, as in the mockup.
+   The ticks move under the picture; the eyebrow steps aside when the invite line shows. */
+.ah-checks--phone { display: none; }
+@media (max-width: 767px) {
+  .ah-grid { gap: 28px; padding-top: 16px; }
+  .ah-copy { gap: 16px; }
+  .ah-invited:not([hidden]) ~ .ah-eyebrow { display: none; }
+  .ah-h1 { font-size: 40px; }
+  .ah-sub { font-size: 16px; line-height: 1.45; }
+  .ah-phone { gap: 14px; margin-top: 0; }
+  .ah-open { font-size: 14px; }
+  .ah-checks--wide { display: none; }
+  .ah-checks--phone { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .ah-shot img { width: 250px; border-radius: 34px; border-width: 6px; }
+}
