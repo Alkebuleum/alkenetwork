@@ -334,22 +334,68 @@ window.addEventListener("pageshow", (e) => {
 });
 
 /* ---------- The ALKÉ series ----------
-   Each episode plays inline when tapped (the files live with the app). */
-const VIDEOS = APP + "/videos/";
-document.querySelectorAll("button[data-ep]").forEach((b) => {
-  b.addEventListener("click", () => {
-    const n = b.dataset.ep;
-    const v = document.createElement("video");
-    v.className = "ep-video";
-    v.src = `${VIDEOS}alke-ep${n}.mp4`;
-    v.poster = b.querySelector(".ep-thumb img").getAttribute("src");
-    v.controls = true;
-    v.playsInline = true;
-    v.setAttribute("aria-label", b.getAttribute("aria-label").replace(/^Play /, ""));
-    const box = document.createElement("div");
-    box.className = "ep playing";
-    box.append(v, b.querySelector(".ep-meta"));
-    b.replaceWith(box);
-    v.play().catch(() => {});
-  });
-});
+   One player and an episode list (22 Dec 2026). The files live on this site (/series/);
+   app.alke.network is the app now and no longer serves them. Episodes play one after
+   another; seen ones get a tick (this browser only); after the last, the way in. */
+{
+  const stage = document.querySelector(".sp-stage");
+  const v = stage && stage.querySelector(".sp-video");
+  if (v) {
+    const items = [...document.querySelectorAll(".sp-item")];
+    const cover = stage.querySelector(".sp-cover"), next = stage.querySelector(".sp-next"), end = stage.querySelector(".sp-end");
+    const SEEN = "alke-series-seen";
+    const seen = new Set((() => { try { return JSON.parse(localStorage.getItem(SEEN) || "[]"); } catch { return []; } })());
+    const mark = () => items.forEach((b) => {
+      const n = +b.dataset.ep, s = b.querySelector(".sp-state");
+      s.textContent = b.getAttribute("aria-current") === "true" && !v.paused ? "· Playing" : seen.has(n) ? "· Seen ✓" : "";
+    });
+    let cur = 1, timer = 0;
+    const stopCount = () => { clearInterval(timer); timer = 0; next.hidden = true; };
+    const load = (n, play) => {
+      stopCount(); end.hidden = true; cur = n;
+      const b = items[n - 1];
+      items.forEach((x) => x.setAttribute("aria-current", x === b ? "true" : "false"));
+      v.poster = `/series/alke-ep${n}.jpg`;
+      v.src = `/series/alke-ep${n}.mp4`;
+      v.setAttribute("aria-label", `Episode ${n}: ${b.dataset.title}`);
+      if (play) { cover.hidden = true; v.controls = true; v.play().catch(() => {}); }
+      else {
+        cover.hidden = false; v.controls = false;
+        cover.querySelector("img").src = v.poster;
+        cover.querySelector(".sp-cap small").textContent = `Episode ${n} · ${b.dataset.len}`;
+        cover.querySelector(".sp-cap b").textContent = b.dataset.title;
+        cover.setAttribute("aria-label", `Play episode ${n}: ${b.dataset.title}, ${b.dataset.len}`);
+      }
+      mark();
+    };
+    cover.addEventListener("click", () => load(cur, true));
+    items.forEach((b) => b.addEventListener("click", () => {
+      load(+b.dataset.ep, true);
+      if (matchMedia("(max-width: 959px)").matches) stage.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+    ["play", "pause"].forEach((e) => v.addEventListener(e, mark));
+    v.addEventListener("ended", () => {
+      seen.add(cur); try { localStorage.setItem(SEEN, JSON.stringify([...seen])); } catch {}
+      mark();
+      if (cur < items.length) {
+        let left = 5;
+        next.querySelector(".sp-next-title").textContent = `Episode ${cur + 1}: ${items[cur].dataset.title}`;
+        next.querySelector(".sp-count").textContent = left;
+        next.hidden = false;
+        timer = setInterval(() => {
+          left -= 1; next.querySelector(".sp-count").textContent = left;
+          if (left <= 0) load(cur + 1, true);
+        }, 1000);
+      } else end.hidden = false;
+    });
+    next.querySelector(".sp-go").addEventListener("click", () => load(cur + 1, true));
+    next.querySelector(".sp-stay").addEventListener("click", stopCount);
+    end.querySelector(".sp-again").addEventListener("click", () => load(1, true));
+    // After the series, the same way in as the hero: the phone's own store, else the web sign-up.
+    const start = end.querySelector(".sp-start");
+    if (onAndroid) start.href = playUrl;
+    else if (onIphone) asIos(start);
+    else start.href = webUrl;
+    load(1, false);
+  }
+}

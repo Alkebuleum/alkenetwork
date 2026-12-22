@@ -144,28 +144,48 @@
           <div class="band-head">
             <p class="eyebrow">The ALKÉ series</p>
             <h2 id="seriesTitle">Five minutes. <span class="soft">Three episodes.</span></h2>
-            <p class="lede">The quickest way to see what ALKÉ is, how a drill works and how deep you can go. Captions are on.</p>
+            <p class="lede">The quickest way to see what ALKÉ is, how a drill works and how deep you can go. The episodes play one after another, with captions on.</p>
           </div>
-          <ol class="series">
+          <div class="sp">
+            <div class="sp-stage">
+              <video class="sp-video" playsinline preload="none" poster="/series/alke-ep1.jpg" aria-label="Episode 1: The ALKÉ Story"></video>
+              <button type="button" class="sp-cover" aria-label="Play episode 1: The ALKÉ Story, 1:56">
+                <img src="/series/alke-ep1.jpg" alt="" width="1280" height="720">
+                <span class="sp-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+                <span class="sp-cap"><small>Episode 1 · 1:56</small><b>The ALKÉ Story</b></span>
+              </button>
+              <div class="sp-over sp-next" hidden>
+                <small>Up next in <span class="sp-count">5</span></small>
+                <b class="sp-next-title"></b>
+                <span class="sp-acts"><button type="button" class="alke-btn alke-btn--primary sp-go">Play now</button><button type="button" class="alke-btn alke-btn--secondary sp-stay">Stay here</button></span>
+              </div>
+              <div class="sp-over sp-end" hidden>
+                <small>That's the series</small>
+                <b>Your first drill is one tap away.</b>
+                <span class="sp-acts"><a class="alke-btn alke-btn--primary sp-start" href="https://app.alke.network/sign-up">Start drilling for free</a><button type="button" class="alke-btn alke-btn--secondary sp-again">Watch again</button></span>
+              </div>
+            </div>
+            <ol class="sp-list" aria-label="Episodes">
             <li>
-              <button type="button" class="ep" data-ep="1" aria-label="Play episode 1: The ALKÉ Story, 1:56">
-                <span class="ep-thumb"><img src="/series/alke-ep1.jpg" alt="" width="640" height="360" loading="lazy"><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="ep-len">1:56</span></span>
-                <span class="ep-meta"><small>Episode 1</small><b>The ALKÉ Story</b><span>The Next Billion Network, powered by Kedo</span></span>
+              <button type="button" class="sp-item" data-ep="1" data-title="The ALKÉ Story" data-len="1:56" aria-current="true">
+                <span class="sp-thumb"><img src="/series/alke-ep1.jpg" alt="" width="1280" height="720" loading="lazy"><span class="sp-len">1:56</span></span>
+                <span class="sp-meta"><small>Episode 1<span class="sp-state" aria-hidden="true"></span></small><b>The ALKÉ Story</b><span>The Next Billion Network, powered by Kedo</span></span>
               </button>
             </li>
             <li>
-              <button type="button" class="ep" data-ep="2" aria-label="Play episode 2: Your First Day on ALKÉ, 1:19">
-                <span class="ep-thumb"><img src="/series/alke-ep2.jpg" alt="" width="640" height="360" loading="lazy"><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="ep-len">1:19</span></span>
-                <span class="ep-meta"><small>Episode 2</small><b>Your First Day on ALKÉ</b><span>Sign up, drill once, and you're in</span></span>
+              <button type="button" class="sp-item" data-ep="2" data-title="Your First Day on ALKÉ" data-len="1:19">
+                <span class="sp-thumb"><img src="/series/alke-ep2.jpg" alt="" width="1280" height="720" loading="lazy"><span class="sp-len">1:19</span></span>
+                <span class="sp-meta"><small>Episode 2<span class="sp-state" aria-hidden="true"></span></small><b>Your First Day on ALKÉ</b><span>Sign up, drill once, and you’re in</span></span>
               </button>
             </li>
             <li>
-              <button type="button" class="ep" data-ep="3" aria-label="Play episode 3: How Deep Can You Drill?, 1:29">
-                <span class="ep-thumb"><img src="/series/alke-ep3.jpg" alt="" width="640" height="360" loading="lazy"><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="ep-len">1:29</span></span>
-                <span class="ep-meta"><small>Episode 3</small><b>How Deep Can You Drill?</b><span>Drilling, depth, veins and your rig</span></span>
+              <button type="button" class="sp-item" data-ep="3" data-title="How Deep Can You Drill?" data-len="1:29">
+                <span class="sp-thumb"><img src="/series/alke-ep3.jpg" alt="" width="1280" height="720" loading="lazy"><span class="sp-len">1:29</span></span>
+                <span class="sp-meta"><small>Episode 3<span class="sp-state" aria-hidden="true"></span></small><b>How Deep Can You Drill?</b><span>Drilling, depth, veins and your rig</span></span>
               </button>
             </li>
-          </ol>
+            </ol>
+          </div>
         </div>
       </section>
 

@@ -220,22 +220,6 @@ body.menu-open .top { background: var(--alke-ink); }
 .alke-card p { color: var(--alke-haze); }
 .alke-card h3 + p { margin-top: 8px; }
 
-/* Series */
-.series { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
-@media (min-width: 768px) { .series { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.ep { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 0; border: 0; background: none; color: var(--alke-cream); text-align: left; cursor: pointer; }
-.ep-thumb, .ep-video { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--alke-radius-card); overflow: hidden; border: 1px solid var(--alke-line); background: var(--alke-slate); }
-.ep-video { object-fit: contain; background: var(--alke-ink); }
-.ep-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ep-play { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: var(--alke-radius-button); display: grid; place-items: center; background: var(--alke-ink-glass); border: 1px solid var(--alke-line-strong); color: var(--alke-cream); transition: border-color var(--alke-fast) var(--alke-ease); }
-.ep-play svg { width: 24px; height: 24px; }
-.ep:hover .ep-play { border-color: var(--alke-cream); }
-.ep-len { position: absolute; right: 10px; bottom: 10px; padding: 2px 7px; border-radius: var(--alke-radius-chip); background: var(--alke-ink-glass); font: 500 12px/1.4 var(--alke-font-mono); font-variant-numeric: tabular-nums; }
-.ep-meta { display: flex; flex-direction: column; gap: 4px; }
-.ep-meta small { font: 500 11px/1.3 var(--alke-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--alke-fog); }
-.ep-meta b { font-size: 18px; font-weight: 600; }
-.ep-meta span { color: var(--alke-haze); font-size: 15px; }
-
 /* How it works */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -499,15 +483,6 @@ body.menu-open .top { background: var(--g-bg); }
 /* Kedo keeps copper, on graphite */
 .kedo-card { background: var(--g-surface); border-color: var(--g-border); border-radius: 20px; }
 
-/* Series: rounder thumbnails, a gold play key, a lift on hover */
-.ep-thumb { border-radius: 20px; border-color: var(--g-border); transition: transform var(--alke-slow) var(--alke-ease), box-shadow var(--alke-slow) var(--alke-ease); }
-.ep-play { border-radius: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; background: var(--g-gold); color: var(--g-ink-on); border: 0;
-  box-shadow: 0 0 0 6px rgba(242, 185, 75, 0.18), 0 14px 34px rgba(0, 0, 0, 0.45); transition: transform var(--alke-fast) var(--alke-ease); }
-.ep-play svg { margin-left: 3px; }
-.ep:hover .ep-thumb { transform: translateY(-4px); box-shadow: 0 24px 50px -24px rgba(169, 139, 250, 0.45); }
-.ep:hover .ep-play { transform: scale(1.06); }
-.ep-len { border-radius: 999px; padding: 3px 9px; }
-.ep-meta small { color: var(--g-violet-text); letter-spacing: 0.12em; }
 
 /* How it works: numbered gold keys */
 .step { padding: 26px; }
@@ -600,7 +575,6 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
 .way.main h3 svg, .alke-card--gold h3 svg, .alke-card--gold > svg, .ic-gold { background: var(--g-surface-2) !important; color: var(--alke-cream) !important; box-shadow: none !important; }
 .step-n { background: var(--g-surface-2); color: var(--alke-cream); box-shadow: none; }
 .alke-card--value .ticks li::before, .alke-card--gold .ticks li::before { background: var(--alke-cream); }
-.ep-play { background: var(--alke-cream); color: var(--alke-ink); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
 .phone-col::before { background: radial-gradient(circle, rgba(166, 147, 255, 0.12), transparent 70%); }
 .story-close { border-color: var(--g-border); background: var(--g-surface); }
 .story-line .soft, .cta h2 .soft { color: var(--alke-haze); }
@@ -677,3 +651,40 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
   .ah-shot img { width: 250px; border-radius: 34px; border-width: 6px; }
   .ah .hero-fine { margin-top: 24px; }
 }
+
+/* ---------- The ALKÉ series: one player, an episode list (22 Dec 2026) ---------- */
+.sp { display: grid; gap: 20px; }
+@media (min-width: 960px) { .sp { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 28px; align-items: start; } }
+.sp-stage { position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #000; border: 1px solid var(--g-border-2, rgba(244, 240, 232, 0.12)); box-shadow: 0 40px 80px -40px rgba(166, 147, 255, 0.35); }
+.sp-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.sp-cover { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; color: var(--alke-cream); text-align: left; }
+.sp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 700ms var(--alke-ease); }
+.sp-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 15, 20, 0) 45%, rgba(11, 15, 20, 0.88)); }
+.sp-cover:hover img { transform: scale(1.02); }
+.sp-play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center; z-index: 1;
+  background: var(--alke-cream); color: var(--alke-ink); box-shadow: 0 0 0 10px rgba(244, 240, 232, 0.14), 0 18px 40px rgba(0, 0, 0, 0.5); transition: transform var(--alke-fast) var(--alke-ease); }
+.sp-play svg { width: 30px; height: 30px; margin-left: 4px; }
+.sp-cover:hover .sp-play { transform: scale(1.06); }
+.sp-cap { position: absolute; left: 24px; right: 24px; bottom: 20px; z-index: 1; display: flex; flex-direction: column; gap: 4px; }
+.sp-cap small, .sp-over small { font: 500 11px/1.3 var(--alke-font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--g-violet-text, #C3B5FF); }
+.sp-cap b { font-size: clamp(20px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.01em; }
+.sp-over { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 24px; text-align: center; background: rgba(11, 15, 20, 0.86); backdrop-filter: blur(6px); }
+.sp-over[hidden] { display: none; }
+.sp-over b { font-size: clamp(20px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.01em; color: var(--alke-cream); max-width: 20em; }
+.sp-acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.sp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sp-item { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 10px; border-radius: 18px; border: 1px solid var(--g-border, rgba(244, 240, 232, 0.06));
+  background: var(--g-surface, rgba(255, 255, 255, 0.02)); color: var(--alke-cream); text-align: left; cursor: pointer; transition: border-color var(--alke-fast) var(--alke-ease), background var(--alke-fast) var(--alke-ease); }
+.sp-item:hover { border-color: var(--g-border-2, rgba(244, 240, 232, 0.12)); }
+.sp-item[aria-current="true"] { border-color: var(--g-violet-line, rgba(166, 147, 255, 0.3)); background: var(--g-violet-soft, rgba(166, 147, 255, 0.1)); }
+.sp-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--alke-slate); }
+.sp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sp-len { position: absolute; right: 6px; bottom: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(11, 15, 20, 0.8); font: 500 11px/1.5 var(--alke-font-mono); font-variant-numeric: tabular-nums; }
+.sp-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sp-meta small { font: 500 11px/1.3 var(--alke-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--alke-fog); display: flex; gap: 8px; align-items: center; }
+.sp-item[aria-current="true"] .sp-meta small { color: var(--g-violet-text, #C3B5FF); }
+.sp-meta b { font-size: 16px; font-weight: 600; }
+.sp-meta > span { color: var(--alke-haze); font-size: 14px; line-height: 1.4; }
+.sp-state:empty { display: none; }
+.sp-state { letter-spacing: 0.06em; color: var(--alke-cream); }
+@media (max-width: 520px) { .sp-item { grid-template-columns: 112px minmax(0, 1fr); } .sp-meta > span { display: none; } .sp-play { width: 64px; height: 64px; margin: -32px 0 0 -32px; } .sp-cap { left: 16px; bottom: 14px; } }
