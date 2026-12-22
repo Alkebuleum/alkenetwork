@@ -51,7 +51,7 @@ export function mountMelt() {
 
   const cx = cv.getContext("2d");
   const drops = [], flow = [];
-  let melt = 0, glow = 0, next = 0, last = 0, on = true, stream = null;
+  let dropId = 0, melt = 0, glow = 0, next = 0, last = 0, on = true, stream = null;
   const ease = (x) => x * x * (3 - 2 * x);
   // the stream is a list of points; pathAt(s) walks it by length (0 = under the word, 1 = in the app)
   const pathAt = (s) => {
@@ -97,7 +97,7 @@ export function mountMelt() {
     const len = cum[cum.length - 1];
     if (sx > right + 60) x1 = right + 10;
     stream = { pts, cum, len, x0, x1, y0, x2: pts[pts.length - 1][0], y2: into, split: Math.abs(x1 - x0) / len,
-      gx: sx + sr.width / 2, gy: sy + sr.height * 0.3, gr: sr.width * 0.95 };
+      wide: sx > right + 60, gx: sx + sr.width / 2, gy: sy + sr.height * 0.3, gr: sr.width * 0.95 };
   };
 
   function frame(ms) {
@@ -119,60 +119,61 @@ export function mountMelt() {
     if (t > next && feet.length) {
       next = t + (1.1 - m * 0.85) * (0.6 + Math.random() * 0.8);
       const x = feet[(Math.random() * feet.length) | 0];
-      drops.push({ x, L: 0, max: stream ? 30 : 34 + m * 70, w: 5 + m * 6 + Math.random() * 3, v: 14 + m * 30, free: false, y: 0, a: 1 });
+      drops.push({ id: (dropId += 37), x, L: 0, max: stream ? 30 : 34 + m * 70, w: 5 + m * 6 + Math.random() * 3, v: 14 + m * 30, free: false, y: 0, a: 1 });
     }
-    // the stream and its glow
+    // everything is drawn as points of light, like the story further down (src/main.js, Signal)
+    cx.globalCompositeOperation = "lighter";
+    const dot = (x, y, gold, al) => {
+      cx.fillStyle = gold ? `rgba(244,187,85,${al})` : `rgba(174,183,194,${al * 0.45})`;
+      const z = gold ? 1.9 : 1.3; cx.fillRect(x - z / 2, y - z / 2, z, z);
+    };
+    // the stream: a band of points flowing along the path, wider and faster as it melts
     if (stream) {
-      const lw = 2 + m * 4;
-      const line = new Path2D();
-      stream.pts.forEach(([x, y], i) => (i ? line.lineTo(x, y) : line.moveTo(x, y)));
-      cx.lineCap = "round"; cx.lineJoin = "round";
-      cx.strokeStyle = "rgba(183,116,29,0.28)"; cx.lineWidth = lw * 4; cx.stroke(line);
-      cx.strokeStyle = "rgba(244,187,85,0.9)"; cx.lineWidth = lw; cx.stroke(line);
-      cx.strokeStyle = "rgba(255,241,201,0.7)"; cx.lineWidth = Math.max(0.8, lw * 0.3); cx.stroke(line);
-      if (flow.length < 26 + m * 30 && Math.random() < 0.5) flow.push({ s: Math.random() * 0.2, v: 0.12 + Math.random() * 0.1 });
-      for (let i = flow.length - 1; i >= 0; i--) {
-        const f = flow[i]; f.s += f.v * dt * (1 + m);
-        if (f.s >= 1) { flow.splice(i, 1); glow = Math.min(1, glow + 0.05); tell({ alke: "gold", n: 0.01 }); continue; }
-        const [x, y] = pathAt(f.s);
-        cx.fillStyle = "rgba(255,246,214,0.95)"; cx.beginPath(); cx.arc(x, y, lw * 0.55 + 0.6, 0, 6.283); cx.fill();
+      const want = Math.min(2400, Math.round(stream.len * (stream.wide ? 2 : 1.6)));
+      while (flow.length < want) flow.push({ s: Math.random(), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, sp: (70 + Math.random() * 70) / stream.len, gold: Math.random() < 0.85, k: Math.random() });
+      if (flow.length > want) flow.length = want;
+      for (const f of flow) {
+        f.s += f.sp * dt * (1 + m * 1.2);
+        if (f.s >= 1) { f.s -= 1; if (f.gold && f.k < 0.12) { glow = Math.min(1, glow + 0.04); tell({ alke: "gold", n: 0.01 }); } }
+        const [x, y] = pathAt(f.s), [x2, y2] = pathAt(Math.min(1, f.s + 0.002));
+        const dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1;
+        const band = (stream.wide ? 5 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 1.3) : 3 + 1.4 * Math.sin(f.s * stream.len * 0.025 - t * 1.3)) * (1 + m * 1.2);
+        dot(x - (dy / l) * f.off * band, y + (dx / l) * f.off * band, f.gold, 0.55 + 0.45 * f.k);
       }
       glow *= 1 - dt * 0.6;
+      cx.globalCompositeOperation = "source-over";
       const G = stream, g = cx.createRadialGradient(G.gx, G.gy, 0, G.gx, G.gy, G.gr);
       g.addColorStop(0, `rgba(244,187,85,${0.16 + glow * 0.3})`); g.addColorStop(1, "rgba(244,187,85,0)");
       cx.fillStyle = g; cx.fillRect(G.gx - G.gr, G.gy - G.gr, 2 * G.gr, 2 * G.gr);
+      cx.globalCompositeOperation = "lighter";
     }
-    // the drops: swell from the letter's foot, let go, fall
+    // the drops, as points: swell from the letter's foot, let go, fall into the stream
     const sag = m * 0.14 * (base - top0);
+    const hash = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i], top = base - 3 + sag;
       if (!d.free) {
         d.L += d.v * dt;
         if (d.L >= d.max) { d.free = true; d.y = top + d.L; d.fall = 40; }
-        const r = d.w * 0.55 * (0.5 + 0.5 * Math.min(1, d.L / 14));
-        const hy = top + d.L;
-        const g = cx.createLinearGradient(0, top, 0, hy + r);
-        g.addColorStop(0, "#C98A2E"); g.addColorStop(0.6, "#F4BB55"); g.addColorStop(1, "#FFE6A8");
-        cx.fillStyle = g;
-        cx.beginPath();
-        cx.moveTo(d.x - d.w, top);
-        cx.quadraticCurveTo(d.x - r * 0.4, top + d.L * 0.5, d.x - r, hy);
-        cx.arc(d.x, hy, r, Math.PI, 0, true);
-        cx.quadraticCurveTo(d.x + r * 0.4, top + d.L * 0.5, d.x + d.w, top);
-        cx.closePath(); cx.fill();
+        const n = 14 + Math.round(d.L * 2.2);
+        for (let j = 0; j < n; j++) {
+          const u = hash(d.id + j, 1), hw = d.w * (1 - 0.55 * u) * 0.8;
+          dot(d.x + (hash(d.id + j, 2) * 2 - 1) * hw, top + u * d.L, hash(d.id + j, 3) < 0.9, 0.7 + 0.3 * hash(d.id + j, 4));
+        }
       } else {
         d.fall += 900 * dt; d.y += d.fall * dt;
         const end = stream ? stream.y0 : top + d.max + 90 + m * 120;
-        if (stream && d.y >= end) { drops.splice(i, 1); flow.push({ s: Math.max(0, Math.min(1, (d.x - stream.x0) / (stream.x1 - stream.x0))) * stream.split, v: 0.16 }); continue; }
+        if (stream && d.y >= end) { drops.splice(i, 1); continue; }
         if (!stream) d.a -= dt * 1.4;
         if (d.a <= 0 || d.y > H) { drops.splice(i, 1); continue; }
-        const r = d.w * 0.5;
-        cx.fillStyle = `rgba(244,187,85,${d.a})`;
-        cx.beginPath(); cx.ellipse(d.x, d.y, r * 0.8, r * 1.25, 0, 0, 6.283); cx.fill();
-        cx.fillStyle = `rgba(255,241,201,${d.a * 0.8})`;
-        cx.beginPath(); cx.arc(d.x - r * 0.25, d.y - r * 0.35, r * 0.28, 0, 6.283); cx.fill();
+        const r = d.w * 0.6;
+        for (let j = 0; j < 16; j++) {
+          const a2 = hash(d.id + j, 5) * 6.283, q = Math.sqrt(hash(d.id + j, 6));
+          dot(d.x + Math.cos(a2) * r * 0.8 * q, d.y + Math.sin(a2) * r * 1.4 * q, true, d.a);
+        }
       }
     }
+    cx.globalCompositeOperation = "source-over";
     requestAnimationFrame(frame);
   }
 
