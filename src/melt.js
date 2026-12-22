@@ -39,12 +39,12 @@ export function mountMelt() {
     feet = [];
     for (let x = 0; x < w; x += 2) if (row[x * 4 + 3] > 200) feet.push(left + x);
     // the word as points: one every few pixels inside the letters (they take its place as it melts)
-    const all = o.getImageData(0, 0, w, h).data, step = parseFloat(cs.fontSize) > 90 ? 3 : 2.4;
+    const all = o.getImageData(0, 0, w, h).data, step = parseFloat(cs.fontSize) > 90 ? 2.3 : 1.7;
     grains = [];
     for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
       if (all[((y | 0) * w + (x | 0)) * 4 + 3] < 140) continue;
       const r1 = Math.random();
-      grains.push({ hx: left + x, hy: base - (h - 4 - y), ox: (Math.random() - 0.5) * 900, oy: (Math.random() - 0.35) * 420, a: Math.PI * (0.1 + 0.8 * Math.random()) * (Math.random() < 0.8 ? 1 : -1), sp: Math.random(), k: r1, gold: Math.random() < 0.9 });
+      grains.push({ hx: left + x + (Math.random() - 0.5) * step, hy: base - (h - 4 - y) + (Math.random() - 0.5) * step, ox: (Math.random() - 0.5) * 900, oy: (Math.random() - 0.35) * 420, a: Math.PI * (0.1 + 0.8 * Math.random()) * (Math.random() < 0.8 ? 1 : -1), sp: Math.random(), k: r1, gold: Math.random() < 0.9, tone: r1 < 0.16 ? 2 : r1 < 0.62 ? 1 : 0 });
     }
   };
 
@@ -114,8 +114,6 @@ export function mountMelt() {
     // on load: the points gather into the word (2 s), the gold settles in, then it starts to flow
     if (t0 < 0) t0 = t;
     const age = t - t0, form = ease(Math.min(1, age / 2.2)), solid = ease(Math.max(0, Math.min(1, (age - 1.7) / 0.9)));
-    const flowing = Math.max(0, Math.min(1, (age - 2.4) / 2.5));
-    word.style.opacity = String(solid * (1 - ease(Math.max(0, Math.min(1, (m - 0.04) / 0.3)))));
 
     // new drops: faster and bigger as it melts
     if (age > 2.4 && t > next && feet.length) {
@@ -130,44 +128,52 @@ export function mountMelt() {
       const z = gold ? 1.9 : 1.3; cx.fillRect(x - z / 2, y - z / 2, z, z);
     };
     {
-      // the points: bright while they gather, then a faint digital shimmer over the gold word,
-      // bright again as scrolling scatters them
-      const show = Math.max(1 - 0.6 * solid, ease(Math.min(1, Math.max(0, (m - 0.04) / 0.2))));
-      const u = 1 - form;
+      // the word itself is points: amber, gold and pale grains packed into the letters, with a slow
+      // shine passing across; they gather on load and scatter as you scroll
+      const TONE = ["#E0A040", "#F4BB55", "#FFE6A6"];
+      const u = 1 - form, sweep = left - 120 + (((t * 0.11) % 1.4) * (right - left + 240));
+      const grain = parseFloat(getComputedStyle(word).fontSize) > 90 ? 2.5 : 1.85;
+      cx.globalCompositeOperation = "source-over";
       for (const g of grains) {
         const d = dis * (24 + 120 * g.sp);
-        const wob = 0.6 + 2.4 * dis;
+        const wob = 0.25 + 2.6 * dis;
         const x = g.hx + g.ox * u * u + Math.cos(g.a) * d + Math.sin(t * 0.5 + g.k * 6.3) * wob;
         const y = g.hy + g.oy * u * u + Math.sin(g.a) * d * 0.7 + dis * dis * 90 * g.sp + Math.cos(t * 0.4 + g.k * 5.1) * wob * 0.7;
-        const twinkle = solid > 0.9 && dis < 0.05 ? 0.55 + 0.45 * Math.sin(t * 1.7 + g.k * 40) : 1;
-        dot(x, y, g.gold, show * twinkle * (0.95 - 0.45 * dis) * (0.6 + 0.4 * g.k) * Math.min(1, age * 2));
+        const shine = Math.exp(-Math.pow((g.hx - sweep) / 70, 2)) * (1 - dis);
+        const tone = shine > 0.5 && g.tone < 2 ? g.tone + 1 : g.tone;
+        cx.globalAlpha = Math.min(1, age * 2) * (0.88 + 0.12 * g.k + 0.2 * shine) * (1 - 0.35 * dis) * (0.85 + 0.15 * Math.sin(t * 1.3 + g.k * 40));
+        cx.fillStyle = TONE[tone];
+        cx.fillRect(x - grain / 2, y - grain / 2, grain, grain);
       }
+      cx.globalAlpha = 1;
+      cx.globalCompositeOperation = "lighter";
     }
     // the stream: a band of points flowing along the path, wider and faster as it melts
     if (stream) {
       const want = Math.min(2400, Math.round(stream.len * (stream.wide ? 2 : 1.6)));
-      while (flow.length < want) flow.push({ s: Math.random(), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, sp: (16 + Math.random() * 14) / stream.len, gold: Math.random() < 0.85, k: Math.random() });
+      while (flow.length < want) flow.push({ s: Math.random(), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, sp: (16 + Math.random() * 14) / stream.len, gold: Math.random() < 0.85, k: Math.random(), ox: (Math.random() - 0.5) * 110, oy: (Math.random() - 0.5) * 110 });
       if (flow.length > want) flow.length = want;
       // phones: the gold pours down with your scroll. It reaches as far down the page as you have
       // scrolled (a little ahead of it), and only feeds the app once it gets there.
-      let want2 = flowing;
+      // computers: the whole stream gathers in place, point by point (no line running out)
+      let want2 = age > 2.4 ? 1 : 0;
       if (!stream.wide) {
         const front = base + 40 + scrollY * 1.35;
         let i = 1; while (i < stream.pts.length && stream.pts[i][1] <= front) i++;
-        if (i >= stream.pts.length) want2 = flowing;
+        if (i >= stream.pts.length) want2 = age > 2.4 ? 1 : 0;
         else { const a = stream.pts[i - 1], b = stream.pts[i], k = b[1] > a[1] ? (front - a[1]) / (b[1] - a[1]) : 0;
-          want2 = Math.min(flowing, (stream.cum[i - 1] + (stream.cum[i] - stream.cum[i - 1]) * Math.max(0, Math.min(1, k))) / stream.len); }
+          want2 = Math.min(age > 2.4 ? 1 : 0, (stream.cum[i - 1] + (stream.cum[i] - stream.cum[i - 1]) * Math.max(0, Math.min(1, k))) / stream.len); }
       }
-      reach += (want2 - reach) * Math.min(1, dt * 4);
-      const full = reach > 0.995;
-      if (!full && reach > 0.005) {   // the pouring front: a brighter knot of points
-        const [hx, hy] = pathAt(reach);
-        for (let j = 0; j < 22; j++) { const a2 = j * 2.399 + t * 0.6, q = Math.sqrt((j + 0.5) / 22) * 5; dot(hx + Math.cos(a2) * q, hy + Math.sin(a2) * q * 1.3, true, 0.95); }
-      }
+      reach += (want2 - reach) * Math.min(1, dt * (stream.wide ? 20 : 3));
+      const full = reach > 0.995 && age > 5;
       for (const f of flow) {
         f.s += f.sp * dt * (1 + m * 0.5);
         if (f.s >= 1) { f.s -= 1; if (full && f.gold && f.k < 0.12) { glow = Math.min(1, glow + 0.04); tell({ alke: "gold", n: 0.01 }); } }
-        if (f.s > reach) continue;
+        // each point drifts in from nearby and brightens as it joins (staggered after the word forms;
+        // on phones also as the pour reaches it)
+        const ap = ease(Math.max(0, Math.min(1, (age - 2.4 - f.k * 1.4) / 1.4))) * ease(Math.max(0, Math.min(1, (reach - f.s) / 0.12 + 0.15)));
+        if (ap <= 0.01) continue;
+        const sc = (1 - ap) * (1 - ap);
         const [x, y] = pathAt(f.s), [x2, y2] = pathAt(Math.min(1, f.s + 0.002));
         const dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1;
         const band = (stream.wide ? 5 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 0.4) : 3 + 1.4 * Math.sin(f.s * stream.len * 0.025 - t * 0.4)) * (1 + m * 1.2);
@@ -175,7 +181,7 @@ export function mountMelt() {
         const px = f.s * stream.len, env = Math.sqrt(Math.sin(Math.PI * f.s));
         const bend = (stream.wide ? 16 : 7) * env * (0.7 * Math.sin(px * 0.011 + 0.6 + t * 0.12) + 0.3 * Math.sin(px * 0.029 - t * 0.09));
         const o = f.off * band + bend;
-        dot(x - (dy / l) * o, y + (dx / l) * o, f.gold, 0.55 + 0.45 * f.k);
+        dot(x - (dy / l) * o + f.ox * sc, y + (dx / l) * o + f.oy * sc, f.gold, (0.55 + 0.45 * f.k) * ap);
       }
       glow *= 1 - dt * 0.6;
       cx.globalCompositeOperation = "source-over";
