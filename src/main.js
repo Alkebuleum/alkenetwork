@@ -399,3 +399,98 @@ window.addEventListener("pageshow", (e) => {
     load(1, false);
   }
 }
+
+/* ---------- Below the surface (Midnight & Gold, 22 Dec 2026) ----------
+   Art wakes when it scrolls into view and sleeps off screen; a visitor can pause the motion
+   (remembered), and reduced-motion visitors get stills. The gauge tells people they are going
+   deeper, from the live network toward its post-quantum era. Nothing here is a game: no clues,
+   no scores, no rewards. */
+{
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const toggle = document.querySelector(".motion-toggle");
+  const setStill = (on) => {
+    root.classList.toggle("still", on);
+    if (toggle) { toggle.setAttribute("aria-pressed", on ? "true" : "false"); toggle.textContent = on ? "Play motion" : "Pause motion"; }
+  };
+  if (reduced) { root.classList.add("still"); if (toggle) toggle.hidden = true; }
+  else {
+    try { setStill(localStorage.getItem("alke-still") === "1"); } catch { /* private mode */ }
+    toggle?.addEventListener("click", () => {
+      const on = !root.classList.contains("still");
+      setStill(on);
+      try { localStorage.setItem("alke-still", on ? "1" : "0"); } catch { /* private mode */ }
+    });
+  }
+
+  const deep = [...document.querySelectorAll(".deep")];
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      e.target.classList.toggle("on", e.isIntersecting);
+      if (e.isIntersecting && e.intersectionRatio > 0.2) e.target.classList.add("seen");
+    }), { threshold: [0, 0.2, 0.5] });
+    deep.forEach((d) => io.observe(d));
+  } else deep.forEach((d) => d.classList.add("on", "seen"));
+
+  // The depth gauge.
+  const gauge = document.querySelector(".gauge");
+  const start = document.getElementById("below"), end = document.getElementById("join");
+  if (gauge && start && end) {
+    const marks = [...gauge.querySelectorAll("li")].map((li) => [li, document.getElementById(li.dataset.at)]);
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = innerHeight, a = start.getBoundingClientRect().top - vh * 0.6, b = end.getBoundingClientRect().top - vh * 0.6;
+      const show = a < 0 && end.getBoundingClientRect().bottom > vh * 0.3;
+      gauge.classList.toggle("show", show);
+      const p = Math.min(1, Math.max(0, -a / (b - a || 1)));
+      gauge.style.setProperty("--depth", (p * 100).toFixed(1) + "%");
+      let cur = marks[0][0];
+      marks.forEach(([li, el]) => { if (el && el.getBoundingClientRect().top < vh * 0.5) cur = li; });
+      marks.forEach(([li]) => li.classList.toggle("now", li === cur));
+    };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    addEventListener("resize", tick);
+    tick();
+  }
+
+  // Look closer: the lens sits on the chosen stop; on a computer it also follows the pointer.
+  const lc = document.querySelector(".lc");
+  if (lc) {
+    const lens = lc.querySelector(".lc-lens"), zoom = lc.querySelector(".lc-zoom");
+    const stops = [...lc.querySelectorAll(".lc-stop")];
+    const cards = [...document.querySelectorAll(".deep-how .step[data-step]")];
+    const Z = 1.9;
+    const place = (x, y) => {
+      const r = lc.getBoundingClientRect(), L = lens.offsetWidth;
+      lens.style.left = x + "px"; lens.style.top = y + "px";
+      zoom.style.width = r.width + "px"; zoom.style.height = r.height + "px";
+      zoom.style.transform = `translate(${L / 2 - x * Z}px, ${L / 2 - y * Z}px) scale(${Z})`;
+    };
+    let active = 1;
+    const at = (n) => { const s = stops[n - 1]; return [s.offsetLeft, s.offsetTop]; };
+    const choose = (n, fromCard) => {
+      active = n;
+      stops.forEach((s) => s.setAttribute("aria-current", +s.dataset.step === n ? "step" : "false"));
+      cards.forEach((c) => c.classList.toggle("is-on", +c.dataset.step === n));
+      lc.classList.remove("free");
+      place(...at(n));
+      if (!fromCard && matchMedia("(max-width: 719px)").matches) document.getElementById("step" + n)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    };
+    stops.forEach((s) => s.addEventListener("click", () => choose(+s.dataset.step)));
+    cards.forEach((c) => {
+      c.addEventListener("mouseenter", () => choose(+c.dataset.step, true));
+      c.addEventListener("focusin", () => choose(+c.dataset.step, true));
+    });
+    if (matchMedia("(hover: hover)").matches) {
+      lc.addEventListener("pointermove", (e) => {
+        const r = lc.getBoundingClientRect();
+        lc.classList.add("free");
+        place(e.clientX - r.left, e.clientY - r.top);
+      });
+      lc.addEventListener("pointerleave", () => choose(active, true));
+    }
+    addEventListener("resize", () => choose(active, true));
+    choose(1, true);
+  }
+}
