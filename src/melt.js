@@ -86,10 +86,14 @@ export function mountMelt() {
       for (let t = 0.05; t <= 1.001; t += 0.05) { const u = 1 - t;
         pts.push([u * u * u * x1 + 3 * u * u * t * (x1 + 90) + 3 * u * t * t * (x2 - 70) + t * t * t * x2, u * u * u * y0 + 3 * u * u * t * y0 + 3 * u * t * t * into + t * t * t * into]); }
     } else {
-      // phones: along under the word to its left, down the left margin (the words below are moved right
-      // to make room, .ah-sub / .ah-phone in site.css), then into the app at the drill card
-      y0 = base + 14; x0 = right - 4; x1 = left + 3;
-      pts = route([[x0, y0], [x1, y0], [x1, into], [sx + 30, into]], 70);
+      // phones: from under the word, down behind the words and buttons (faint, they stay readable),
+      // into the app at the drill card
+      y0 = base + 14; x0 = right - 4; x1 = (left + right) / 2;
+      const cxp = sx + sr.width / 2, W2 = hero.clientWidth;
+      pts = [[x0, y0], [x1, y0]];
+      for (let t = 0.04; t <= 1.001; t += 0.04) { const u = 1 - t;
+        pts.push([u * u * u * x1 + 3 * u * u * t * (x1 - 40) + 3 * u * t * t * (W2 * 0.72) + t * t * t * cxp,
+                  u * u * u * y0 + 3 * u * u * t * (y0 + 160) + 3 * u * t * t * (into - 260) + t * t * t * into]); }
     }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -106,7 +110,8 @@ export function mountMelt() {
     const W = hero.clientWidth, H = hero.clientHeight;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); layout(); }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cx.clearRect(0, 0, W, H);
+    cx.globalCompositeOperation = "source-over";
+    cx.fillStyle = "rgba(11,14,20,0.32)"; cx.fillRect(0, 0, W, H);   // soft trails, like the story's points
     const m = ease(melt);
 
     // the further you scroll, the more the word comes apart into points that scatter and drift down
@@ -130,20 +135,20 @@ export function mountMelt() {
     {
       // the word itself is points: amber, gold and pale grains packed into the letters, with a slow
       // shine passing across; they gather on load and scatter as you scroll
-      const TONE = ["#E0A040", "#F4BB55", "#FFE6A6"];
       const u = 1 - form, sweep = left - 120 + (((t * 0.11) % 1.4) * (right - left + 240));
       const grain = parseFloat(getComputedStyle(word).fontSize) > 90 ? 2.5 : 1.85;
-      cx.globalCompositeOperation = "source-over";
+      cx.globalCompositeOperation = "lighter";   // light adds up, as in the story's points
       for (const g of grains) {
         const d = dis * (24 + 120 * g.sp);
         const wob = 0.25 + 2.6 * dis;
         const x = g.hx + g.ox * u * u + Math.cos(g.a) * d + Math.sin(t * 0.5 + g.k * 6.3) * wob;
         const y = g.hy + g.oy * u * u + Math.sin(g.a) * d * 0.7 + dis * dis * 90 * g.sp + Math.cos(t * 0.4 + g.k * 5.1) * wob * 0.7;
         const shine = Math.exp(-Math.pow((g.hx - sweep) / 70, 2)) * (1 - dis);
-        const tone = shine > 0.5 && g.tone < 2 ? g.tone + 1 : g.tone;
-        cx.globalAlpha = Math.min(1, age * 2) * (0.88 + 0.12 * g.k + 0.2 * shine) * (1 - 0.35 * dis) * (0.85 + 0.15 * Math.sin(t * 1.3 + g.k * 40));
-        cx.fillStyle = TONE[tone];
-        cx.fillRect(x - grain / 2, y - grain / 2, grain, grain);
+        const al = Math.min(1, Math.min(1, age * 2) * (0.78 + 0.22 * g.k + 0.25 * shine) * (1 - 0.3 * dis) * (0.88 + 0.12 * Math.sin(t * 1.3 + g.k * 40)));
+        cx.globalAlpha = g.gold ? al * (0.5 + 0.35 * shine) : al * 0.3;   // gold, not white: light adds up less
+        cx.fillStyle = g.gold ? "#F4BB55" : "#AEB7C2";
+        const z = g.gold ? grain : grain * 0.7;
+        cx.fillRect(x - z / 2, y - z / 2, z, z);
       }
       cx.globalAlpha = 1;
       cx.globalCompositeOperation = "lighter";
@@ -176,17 +181,17 @@ export function mountMelt() {
         const sc = (1 - ap) * (1 - ap);
         const [x, y] = pathAt(f.s), [x2, y2] = pathAt(Math.min(1, f.s + 0.002));
         const dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1;
-        const band = (stream.wide ? 5 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 0.4) : 3 + 1.4 * Math.sin(f.s * stream.len * 0.025 - t * 0.4)) * (1 + m * 1.2);
+        const band = (stream.wide ? 10 + 4 * Math.sin(f.s * stream.len * 0.02 - t * 0.4) : 8 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 0.4)) * (1 + m * 1.2);
         // the stream wanders like the vein: a slow curve across its path, still at both ends
         const px = f.s * stream.len, env = Math.sqrt(Math.sin(Math.PI * f.s));
-        const bend = (stream.wide ? 16 : 7) * env * (0.7 * Math.sin(px * 0.011 + 0.6 + t * 0.12) + 0.3 * Math.sin(px * 0.029 - t * 0.09));
+        const bend = (stream.wide ? 16 : 14) * env * (0.7 * Math.sin(px * 0.011 + 0.6 + t * 0.12) + 0.3 * Math.sin(px * 0.029 - t * 0.09));
         const o = f.off * band + bend;
-        dot(x - (dy / l) * o + f.ox * sc, y + (dx / l) * o + f.oy * sc, f.gold, (0.55 + 0.45 * f.k) * ap);
+        dot(x - (dy / l) * o + f.ox * sc, y + (dx / l) * o + f.oy * sc, f.gold, (0.75 + 0.25 * f.k) * ap * (stream.wide ? 1 : 0.5));
       }
       glow *= 1 - dt * 0.6;
       cx.globalCompositeOperation = "source-over";
       const G = stream, g = cx.createRadialGradient(G.gx, G.gy, 0, G.gx, G.gy, G.gr);
-      g.addColorStop(0, `rgba(244,187,85,${(stream.wide || full ? 0.16 : 0.08) + glow * 0.3})`); g.addColorStop(1, "rgba(244,187,85,0)");
+      g.addColorStop(0, `rgba(244,187,85,${((stream.wide || full ? 0.16 : 0.08) + glow * 0.3) * 0.32})`); g.addColorStop(1, "rgba(244,187,85,0)");
       cx.fillStyle = g; cx.fillRect(G.gx - G.gr, G.gy - G.gr, 2 * G.gr, 2 * G.gr);
       cx.globalCompositeOperation = "lighter";
     }
