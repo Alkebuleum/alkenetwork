@@ -3,6 +3,7 @@ import "./site.css";
 import { mountLattice, symbolCells } from "./vendor/lattice.js";
 import { setupMenu } from "./menu.js";
 import { mountKedo } from "./kedo-face.js";
+import { mountMelt } from "./melt.js";
 
 /* ============ ALKÉ Network site ============
    alke.network is the welcome page for the ALKÉ web app. A visitor enters
@@ -491,9 +492,8 @@ window.addEventListener("pageshow", (e) => {
     read();
     signal(sig.querySelector(".sig-canvas"), () => (pos += (target - pos) * (RMQ ? 1 : 0.08)));
   }
-  // the hero: a slow globe of points behind the phone (the next billion), dim enough to read over
-  const hero = document.querySelector(".sig-hero");
-  if (hero) signal(hero, () => 3, { ox: (ph) => (ph ? 0.5 : 0.74), oy: (ph) => (ph ? 0.78 : 0.5), scale: 0.5, n: innerWidth < 720 ? 900 : 1800 });
+  // the hero: ALKE melts into liquid gold that flows into the app (src/melt.js)
+  mountMelt();
   // every section heading rises in the same way as the story's words
   const heads = document.querySelectorAll(".band-head, .sig-end .cta-panel, .holders-box");
   if ("IntersectionObserver" in window && !RMQ) {

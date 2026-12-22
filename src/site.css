@@ -776,3 +776,13 @@ footer { background: #080A0F; border-top: 1px solid rgba(174, 183, 194, 0.08); }
 .sig-end .trust { justify-content: center; }
 .sig-end .cta-apps, .sig-end .invited { text-align: center; }
 .ah-h1 .ah-name { color: #F4BB55; }
+
+/* the hero's ALKE: molten gold (src/melt.js drips it into the app) */
+.ah-h1 .ah-name.molten { display: block; width: max-content; transform-origin: 50% 0;
+  background: linear-gradient(100deg, #A4621A 0%, #F4BB55 22%, #FFE9B0 31%, #F4BB55 40%, #C98A2E 62%, #F7C66A 80%, #A4621A 100%);
+  background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  animation: alke-molten 7s linear infinite; }
+@keyframes alke-molten { from { background-position: 0% 0; } to { background-position: 260% 0; } }
+@media (min-width: 1024px) { .ah-h1 .ah-name.molten { padding-bottom: 36px; } }
+.sig-hero { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ah-h1 .ah-name.molten { animation: none; background-position: 30% 0; } }
