@@ -53,20 +53,49 @@ export function mountMelt() {
   const drops = [], flow = [];
   let melt = 0, glow = 0, next = 0, last = 0, on = true, stream = null;
   const ease = (x) => x * x * (3 - 2 * x);
-  const pathAt = (s) => {                       // the stream: along under the word, then down into the app
-    const P = stream;
-    if (s < P.split) { const k = s / P.split; return [P.x0 + (P.x1 - P.x0) * k, P.y0]; }
-    const t = (s - P.split) / (1 - P.split), u = 1 - t;
-    return [u * u * u * P.x1 + 3 * u * u * t * (P.x1 + 90) + 3 * u * t * t * (P.x2 - 70) + t * t * t * P.x2,
-            u * u * u * P.y0 + 3 * u * u * t * P.y0 + 3 * u * t * t * P.y2 + t * t * t * P.y2];
+  // the stream is a list of points; pathAt(s) walks it by length (0 = under the word, 1 = in the app)
+  const pathAt = (s) => {
+    const P = stream, d = s * P.len;
+    let i = 1; while (i < P.cum.length - 1 && P.cum[i] < d) i++;
+    const a = P.pts[i - 1], b = P.pts[i], k = (d - P.cum[i - 1]) / (P.cum[i] - P.cum[i - 1] || 1);
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  };
+  // a path through the waypoints, with rounded corners
+  const route = (way, r) => {
+    const pts = [way[0]];
+    for (let i = 1; i < way.length - 1; i++) {
+      const [px, py] = way[i - 1], [x, y] = way[i], [nx, ny] = way[i + 1];
+      const l1 = Math.hypot(x - px, y - py), l2 = Math.hypot(nx - x, ny - y), q = Math.min(r, l1 / 2, l2 / 2);
+      const a = [x + (px - x) * q / l1, y + (py - y) * q / l1], c = [x + (nx - x) * q / l2, y + (ny - y) * q / l2];
+      for (let t = 0; t <= 1.001; t += 0.1) { const u = 1 - t; pts.push([u * u * a[0] + 2 * u * t * x + t * t * c[0], u * u * a[1] + 2 * u * t * y + t * t * c[1]]); }
+    }
+    pts.push(way[way.length - 1]);
+    return pts;
   };
   const layout = () => {
     measure();
     const hr = hero.getBoundingClientRect(), sr = shot && shot.getBoundingClientRect();
     stream = null;
-    if (sr && sr.left - hr.left > right + 60) {
-      stream = { x0: left + 6, x1: right + 24, y0: base + 30, x2: sr.left - hr.left + 30, y2: sr.top - hr.top + sr.height * 0.22, split: 0.42 };
+    if (!sr || !sr.width) return;
+    const sx = sr.left - hr.left, sy = sr.top - hr.top, into = sy + sr.height * 0.22;   // the drill card
+    let pts, x0 = left + 6, x1, y0;
+    if (sx > right + 60) {
+      // wide screens: along under the word, then across and down into the app on the right
+      y0 = base + 30; x1 = right + 24;
+      pts = [[x0, y0], [x1, y0]];
+      const x2 = sx + 30;
+      for (let t = 0.05; t <= 1.001; t += 0.05) { const u = 1 - t;
+        pts.push([u * u * u * x1 + 3 * u * u * t * (x1 + 90) + 3 * u * t * t * (x2 - 70) + t * t * t * x2, u * u * u * y0 + 3 * u * u * t * y0 + 3 * u * t * t * into + t * t * t * into]); }
+    } else {
+      // phones: along under the word, out to the screen's edge, down the margin past the words, into the app
+      y0 = base + 14; x1 = hero.clientWidth - 8;
+      pts = route([[x0, y0], [x1, y0], [x1, into], [sx + sr.width - 30, into]], 26);
     }
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const len = cum[cum.length - 1];
+    stream = { pts, cum, len, x0, x1: right + 10, y0, x2: pts[pts.length - 1][0], y2: into, split: (right + 10 - x0) / len,
+      gx: sx + sr.width / 2, gy: sy + sr.height * 0.3, gr: sr.width * 0.95 };
   };
 
   function frame(ms) {
@@ -94,7 +123,7 @@ export function mountMelt() {
     if (stream) {
       const lw = 2 + m * 4;
       const line = new Path2D();
-      for (let s = 0; s <= 1.0001; s += 0.02) { const [x, y] = pathAt(s); s ? line.lineTo(x, y) : line.moveTo(x, y); }
+      stream.pts.forEach(([x, y], i) => (i ? line.lineTo(x, y) : line.moveTo(x, y)));
       cx.lineCap = "round"; cx.lineJoin = "round";
       cx.strokeStyle = "rgba(183,116,29,0.28)"; cx.lineWidth = lw * 4; cx.stroke(line);
       cx.strokeStyle = "rgba(244,187,85,0.9)"; cx.lineWidth = lw; cx.stroke(line);
@@ -107,9 +136,9 @@ export function mountMelt() {
         cx.fillStyle = "rgba(255,246,214,0.95)"; cx.beginPath(); cx.arc(x, y, lw * 0.55 + 0.6, 0, 6.283); cx.fill();
       }
       glow *= 1 - dt * 0.6;
-      const g = cx.createRadialGradient(stream.x2, stream.y2, 0, stream.x2, stream.y2, 220);
-      g.addColorStop(0, `rgba(244,187,85,${0.18 + glow * 0.35})`); g.addColorStop(1, "rgba(244,187,85,0)");
-      cx.fillStyle = g; cx.fillRect(stream.x2 - 220, stream.y2 - 220, 440, 440);
+      const G = stream, g = cx.createRadialGradient(G.gx, G.gy, 0, G.gx, G.gy, G.gr);
+      g.addColorStop(0, `rgba(244,187,85,${0.16 + glow * 0.3})`); g.addColorStop(1, "rgba(244,187,85,0)");
+      cx.fillStyle = g; cx.fillRect(G.gx - G.gr, G.gy - G.gr, 2 * G.gr, 2 * G.gr);
     }
     // the drops: swell from the letter's foot, let go, fall
     const sag = m * 0.14 * (base - top0);
