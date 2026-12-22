@@ -1,8 +1,8 @@
 /* ---------- The hero's ALKE melts into liquid gold (owner, 22 Dec 2026) ----------
    The word shimmers like molten metal. Drops swell under its letters, fall into a thin gold
    stream, and on wide screens the stream flows across into the app picture, which warms as
-   gold arrives. Scrolling down melts it more: the letters sag and wobble, drops come faster
-   and bigger, the stream thickens. Phones: drops fall a short way and fade (no stream over
+   gold arrives. Scrolling down melts it more: the word breaks into points of light that scatter
+   and drift down, like the story's points further down; drops come faster, the stream thickens. Phones: drops fall a short way and fade (no stream over
    the words). Reduced motion: the gold word stays still, nothing drips. */
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -14,22 +14,13 @@ export function mountMelt() {
   if (!word || !cv) return;
   word.classList.add("molten");
   if (RM) return;
-
-  // the wobble filter the letters melt through (its strength follows the scroll)
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true");
-  svg.style.position = "absolute";
-  svg.innerHTML = '<filter id="alke-melt" x="-5%" y="-10%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="1" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';
-  document.body.appendChild(svg);
-  const disp = svg.querySelector("feDisplacementMap"), turb = svg.querySelector("feTurbulence");
-  word.style.filter = "url(#alke-melt)";
+  word.style.opacity = "0";   // it forms from points first (below)
 
   // where the letters' bottoms are: draw the word off screen in the same font and look along its baseline
   const mark = document.createElement("i");
   mark.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
   word.appendChild(mark);
-  let feet = [], base = 0, left = 0, right = 0, top0 = 0;
+  let feet = [], grains = [], base = 0, left = 0, right = 0, top0 = 0;
   const measure = () => {
     const keep = word.style.transform; word.style.transform = "none";
     const cs = getComputedStyle(word), r = document.createRange();
@@ -47,11 +38,19 @@ export function mountMelt() {
     const row = o.getImageData(0, h - 7, w, 1).data;
     feet = [];
     for (let x = 0; x < w; x += 2) if (row[x * 4 + 3] > 200) feet.push(left + x);
+    // the word as points: one every few pixels inside the letters (they take its place as it melts)
+    const all = o.getImageData(0, 0, w, h).data, step = parseFloat(cs.fontSize) > 90 ? 3 : 2.4;
+    grains = [];
+    for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+      if (all[((y | 0) * w + (x | 0)) * 4 + 3] < 140) continue;
+      const r1 = Math.random();
+      grains.push({ hx: left + x, hy: base - (h - 4 - y), ox: (Math.random() - 0.5) * 900, oy: (Math.random() - 0.35) * 420, a: Math.PI * (0.1 + 0.8 * Math.random()) * (Math.random() < 0.8 ? 1 : -1), sp: Math.random(), k: r1, gold: Math.random() < 0.9 });
+    }
   };
 
   const cx = cv.getContext("2d");
   const drops = [], flow = [];
-  let reach = 0, dropId = 0, melt = 0, glow = 0, next = 0, last = 0, on = true, stream = null;
+  let t0 = -1, reach = 0, dropId = 0, melt = 0, glow = 0, next = 0, last = 0, on = true, stream = null;
   const ease = (x) => x * x * (3 - 2 * x);
   // the stream is a list of points; pathAt(s) walks it by length (0 = under the word, 1 = in the app)
   const pathAt = (s) => {
@@ -110,13 +109,16 @@ export function mountMelt() {
     cx.clearRect(0, 0, W, H);
     const m = ease(melt);
 
-    // the letters sag and wobble more the further you scroll
-    disp.setAttribute("scale", (2 + m * 26).toFixed(1));
-    turb.setAttribute("baseFrequency", `0.012 ${(0.06 - m * 0.03 + Math.sin(t * 0.7) * 0.004).toFixed(4)}`);
-    word.style.transform = `scaleY(${1 + m * 0.14})`;
+    // the further you scroll, the more the word comes apart into points that scatter and drift down
+    const dis = ease(Math.max(0, Math.min(1, (m - 0.04) / 0.96)));
+    // on load: the points gather into the word (2 s), the gold settles in, then it starts to flow
+    if (t0 < 0) t0 = t;
+    const age = t - t0, form = ease(Math.min(1, age / 2.2)), solid = ease(Math.max(0, Math.min(1, (age - 1.7) / 0.9)));
+    const flowing = Math.max(0, Math.min(1, (age - 2.4) / 2.5));
+    word.style.opacity = String(solid * (1 - ease(Math.max(0, Math.min(1, (m - 0.04) / 0.3)))));
 
     // new drops: faster and bigger as it melts
-    if (t > next && feet.length) {
+    if (age > 2.4 && t > next && feet.length) {
       next = t + (2.2 - m * 1.4) * (0.6 + Math.random() * 0.8);
       const x = feet[(Math.random() * feet.length) | 0];
       drops.push({ id: (dropId += 37), x, L: 0, max: stream ? 30 : 34 + m * 70, w: 5 + m * 6 + Math.random() * 3, v: 6 + m * 10, free: false, y: 0, a: 1 });
@@ -127,6 +129,20 @@ export function mountMelt() {
       cx.fillStyle = gold ? `rgba(244,187,85,${al})` : `rgba(174,183,194,${al * 0.45})`;
       const z = gold ? 1.9 : 1.3; cx.fillRect(x - z / 2, y - z / 2, z, z);
     };
+    {
+      // the points: bright while they gather, then a faint digital shimmer over the gold word,
+      // bright again as scrolling scatters them
+      const show = Math.max(1 - 0.6 * solid, ease(Math.min(1, Math.max(0, (m - 0.04) / 0.2))));
+      const u = 1 - form;
+      for (const g of grains) {
+        const d = dis * (24 + 120 * g.sp);
+        const wob = 0.6 + 2.4 * dis;
+        const x = g.hx + g.ox * u * u + Math.cos(g.a) * d + Math.sin(t * 0.5 + g.k * 6.3) * wob;
+        const y = g.hy + g.oy * u * u + Math.sin(g.a) * d * 0.7 + dis * dis * 90 * g.sp + Math.cos(t * 0.4 + g.k * 5.1) * wob * 0.7;
+        const twinkle = solid > 0.9 && dis < 0.05 ? 0.55 + 0.45 * Math.sin(t * 1.7 + g.k * 40) : 1;
+        dot(x, y, g.gold, show * twinkle * (0.95 - 0.45 * dis) * (0.6 + 0.4 * g.k) * Math.min(1, age * 2));
+      }
+    }
     // the stream: a band of points flowing along the path, wider and faster as it melts
     if (stream) {
       const want = Math.min(2400, Math.round(stream.len * (stream.wide ? 2 : 1.6)));
@@ -134,17 +150,17 @@ export function mountMelt() {
       if (flow.length > want) flow.length = want;
       // phones: the gold pours down with your scroll. It reaches as far down the page as you have
       // scrolled (a little ahead of it), and only feeds the app once it gets there.
-      let want2 = 1;
+      let want2 = flowing;
       if (!stream.wide) {
         const front = base + 40 + scrollY * 1.35;
         let i = 1; while (i < stream.pts.length && stream.pts[i][1] <= front) i++;
-        if (i >= stream.pts.length) want2 = 1;
+        if (i >= stream.pts.length) want2 = flowing;
         else { const a = stream.pts[i - 1], b = stream.pts[i], k = b[1] > a[1] ? (front - a[1]) / (b[1] - a[1]) : 0;
-          want2 = (stream.cum[i - 1] + (stream.cum[i] - stream.cum[i - 1]) * Math.max(0, Math.min(1, k))) / stream.len; }
+          want2 = Math.min(flowing, (stream.cum[i - 1] + (stream.cum[i] - stream.cum[i - 1]) * Math.max(0, Math.min(1, k))) / stream.len); }
       }
       reach += (want2 - reach) * Math.min(1, dt * 4);
       const full = reach > 0.995;
-      if (!full) {   // the pouring front: a brighter knot of points
+      if (!full && reach > 0.005) {   // the pouring front: a brighter knot of points
         const [hx, hy] = pathAt(reach);
         for (let j = 0; j < 22; j++) { const a2 = j * 2.399 + t * 0.6, q = Math.sqrt((j + 0.5) / 22) * 5; dot(hx + Math.cos(a2) * q, hy + Math.sin(a2) * q * 1.3, true, 0.95); }
       }
@@ -169,7 +185,7 @@ export function mountMelt() {
       cx.globalCompositeOperation = "lighter";
     }
     // the drops, as points: swell from the letter's foot, let go, fall into the stream
-    const sag = m * 0.14 * (base - top0);
+    const sag = 0;
     const hash = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i], top = base - 3 + sag;
