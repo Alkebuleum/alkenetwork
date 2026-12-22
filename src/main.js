@@ -451,7 +451,7 @@ window.addEventListener("pageshow", (e) => {
       const spin = SPIN[s0] + (SPIN[s1] - SPIN[s0]) * f;
       const rot = (t * 0.25 + (mouse[0] - 0.5) * 0.8) * spin, tilt = (0.35 + (mouse[1] - 0.5) * 0.4) * spin;
       const side = (s) => (phone || s === 0 || s === 5 ? 0.5 : (s % 2 ? 0.3 : 0.7));
-      const ox = W * (side(s0) + (side(s1) - side(s0)) * f), oy = H * (phone && !opts.line ? 0.34 : 0.52);
+      const ox = W * (opts.ox ? opts.ox(phone) : side(s0) + (side(s1) - side(s0)) * f), oy = H * (opts.oy ? opts.oy(phone) : phone && !opts.line ? 0.34 : 0.52);
       const gl0 = GOLD[s0], gl1 = GOLD[s1];
       const c = Math.cos(rot), sn = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
       for (let i = 0; i < N; i++) {
@@ -491,6 +491,16 @@ window.addEventListener("pageshow", (e) => {
     read();
     signal(sig.querySelector(".sig-canvas"), () => (pos += (target - pos) * (RMQ ? 1 : 0.08)));
   }
+  // the hero: a slow globe of points behind the phone (the next billion), dim enough to read over
+  const hero = document.querySelector(".sig-hero");
+  if (hero) signal(hero, () => 3, { ox: (ph) => (ph ? 0.5 : 0.74), oy: (ph) => (ph ? 0.78 : 0.5), scale: 0.5, n: innerWidth < 720 ? 900 : 1800 });
+  // every section heading rises in the same way as the story's words
+  const heads = document.querySelectorAll(".band-head, .sig-end .cta-panel, .holders-box");
+  if ("IntersectionObserver" in window && !RMQ) {
+    heads.forEach((h) => h.classList.add("rise"));
+    const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("up"); io.unobserve(e.target); } }), { threshold: 0.25 });
+    heads.forEach((h) => io.observe(h));
+  }
   const end = document.querySelector(".sig-end .sig-line");
-  if (end) signal(end, () => 5, { line: true, scale: 0.5, n: innerWidth < 720 ? 700 : 1400 });
+  if (end) signal(end, () => 5, { line: true, oy: () => 0.9, ox: () => 0.5, scale: 0.5, n: innerWidth < 720 ? 700 : 1400 });
 }
