@@ -51,7 +51,7 @@ export function mountMelt() {
 
   const cx = cv.getContext("2d");
   const drops = [], flow = [];
-  let dropId = 0, melt = 0, glow = 0, next = 0, last = 0, on = true, stream = null;
+  let reach = 0, dropId = 0, melt = 0, glow = 0, next = 0, last = 0, on = true, stream = null;
   const ease = (x) => x * x * (3 - 2 * x);
   // the stream is a list of points; pathAt(s) walks it by length (0 = under the word, 1 = in the app)
   const pathAt = (s) => {
@@ -132,9 +132,26 @@ export function mountMelt() {
       const want = Math.min(2400, Math.round(stream.len * (stream.wide ? 2 : 1.6)));
       while (flow.length < want) flow.push({ s: Math.random(), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, sp: (16 + Math.random() * 14) / stream.len, gold: Math.random() < 0.85, k: Math.random() });
       if (flow.length > want) flow.length = want;
+      // phones: the gold pours down with your scroll. It reaches as far down the page as you have
+      // scrolled (a little ahead of it), and only feeds the app once it gets there.
+      let want2 = 1;
+      if (!stream.wide) {
+        const front = base + 40 + scrollY * 1.35;
+        let i = 1; while (i < stream.pts.length && stream.pts[i][1] <= front) i++;
+        if (i >= stream.pts.length) want2 = 1;
+        else { const a = stream.pts[i - 1], b = stream.pts[i], k = b[1] > a[1] ? (front - a[1]) / (b[1] - a[1]) : 0;
+          want2 = (stream.cum[i - 1] + (stream.cum[i] - stream.cum[i - 1]) * Math.max(0, Math.min(1, k))) / stream.len; }
+      }
+      reach += (want2 - reach) * Math.min(1, dt * 4);
+      const full = reach > 0.995;
+      if (!full) {   // the pouring front: a brighter knot of points
+        const [hx, hy] = pathAt(reach);
+        for (let j = 0; j < 22; j++) { const a2 = j * 2.399 + t * 0.6, q = Math.sqrt((j + 0.5) / 22) * 5; dot(hx + Math.cos(a2) * q, hy + Math.sin(a2) * q * 1.3, true, 0.95); }
+      }
       for (const f of flow) {
         f.s += f.sp * dt * (1 + m * 0.5);
-        if (f.s >= 1) { f.s -= 1; if (f.gold && f.k < 0.12) { glow = Math.min(1, glow + 0.04); tell({ alke: "gold", n: 0.01 }); } }
+        if (f.s >= 1) { f.s -= 1; if (full && f.gold && f.k < 0.12) { glow = Math.min(1, glow + 0.04); tell({ alke: "gold", n: 0.01 }); } }
+        if (f.s > reach) continue;
         const [x, y] = pathAt(f.s), [x2, y2] = pathAt(Math.min(1, f.s + 0.002));
         const dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1;
         const band = (stream.wide ? 5 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 0.4) : 3 + 1.4 * Math.sin(f.s * stream.len * 0.025 - t * 0.4)) * (1 + m * 1.2);
@@ -147,7 +164,7 @@ export function mountMelt() {
       glow *= 1 - dt * 0.6;
       cx.globalCompositeOperation = "source-over";
       const G = stream, g = cx.createRadialGradient(G.gx, G.gy, 0, G.gx, G.gy, G.gr);
-      g.addColorStop(0, `rgba(244,187,85,${0.16 + glow * 0.3})`); g.addColorStop(1, "rgba(244,187,85,0)");
+      g.addColorStop(0, `rgba(244,187,85,${(stream.wide || full ? 0.16 : 0.08) + glow * 0.3})`); g.addColorStop(1, "rgba(244,187,85,0)");
       cx.fillStyle = g; cx.fillRect(G.gx - G.gr, G.gy - G.gr, 2 * G.gr, 2 * G.gr);
       cx.globalCompositeOperation = "lighter";
     }
