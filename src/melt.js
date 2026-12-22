@@ -87,14 +87,16 @@ export function mountMelt() {
       for (let t = 0.05; t <= 1.001; t += 0.05) { const u = 1 - t;
         pts.push([u * u * u * x1 + 3 * u * u * t * (x1 + 90) + 3 * u * t * t * (x2 - 70) + t * t * t * x2, u * u * u * y0 + 3 * u * u * t * y0 + 3 * u * t * t * into + t * t * t * into]); }
     } else {
-      // phones: along under the word, out to the screen's edge, down the margin past the words, into the app
-      y0 = base + 14; x1 = hero.clientWidth - 8;
-      pts = route([[x0, y0], [x1, y0], [x1, into], [sx + sr.width - 30, into]], 26);
+      // phones: along under the word to its left, down the left margin (the words below are moved right
+      // to make room, .ah-sub / .ah-phone in site.css), then into the app at the drill card
+      y0 = base + 14; x0 = right - 4; x1 = left + 3;
+      pts = route([[x0, y0], [x1, y0], [x1, into], [sx + 30, into]], 22);
     }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const len = cum[cum.length - 1];
-    stream = { pts, cum, len, x0, x1: right + 10, y0, x2: pts[pts.length - 1][0], y2: into, split: (right + 10 - x0) / len,
+    if (sx > right + 60) x1 = right + 10;
+    stream = { pts, cum, len, x0, x1, y0, x2: pts[pts.length - 1][0], y2: into, split: Math.abs(x1 - x0) / len,
       gx: sx + sr.width / 2, gy: sy + sr.height * 0.3, gr: sr.width * 0.95 };
   };
 
@@ -161,7 +163,7 @@ export function mountMelt() {
       } else {
         d.fall += 900 * dt; d.y += d.fall * dt;
         const end = stream ? stream.y0 : top + d.max + 90 + m * 120;
-        if (stream && d.y >= end) { drops.splice(i, 1); flow.push({ s: Math.max(0, (d.x - stream.x0) / (stream.x1 - stream.x0)) * stream.split, v: 0.16 }); continue; }
+        if (stream && d.y >= end) { drops.splice(i, 1); flow.push({ s: Math.max(0, Math.min(1, (d.x - stream.x0) / (stream.x1 - stream.x0))) * stream.split, v: 0.16 }); continue; }
         if (!stream) d.a -= dt * 1.4;
         if (d.a <= 0 || d.y > H) { drops.splice(i, 1); continue; }
         const r = d.w * 0.5;

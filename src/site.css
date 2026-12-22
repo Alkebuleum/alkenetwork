@@ -795,3 +795,5 @@ footer { background: #080A0F; border-top: 1px solid rgba(174, 183, 194, 0.08); }
 @media (min-width: 1024px) { .ah-live { width: 340px; height: calc(324px * 844 / 390 + 16px); } .ah-live iframe { transform: scale(0.83077); } }
 @media (max-width: 767px) { .ah-live { width: 250px; height: calc(238px * 844 / 390 + 12px); border-radius: 34px; border-width: 6px; } .ah-live iframe { transform: scale(0.61026); } }
 @media (max-width: 1023px) { .ah-h1 .ah-name.molten { padding-bottom: 20px; } }
+/* phones and tablets: the gold runs down the left margin, so the words under the title move right */
+@media (max-width: 1023px) { .ah-sub, .ah-phone, .ah-desk { margin-left: 22px; } }
