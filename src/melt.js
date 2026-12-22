@@ -8,7 +8,9 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function mountMelt() {
   const hero = document.querySelector(".ah"), word = hero && hero.querySelector(".ah-name");
-  const cv = hero && hero.querySelector(".sig-hero"), shot = hero && hero.querySelector(".ah-shot img");
+  const cv = hero && hero.querySelector(".sig-hero"), shot = hero && hero.querySelector(".ah-shot .ah-live");
+  const phone = shot && shot.querySelector("iframe");
+  const tell = (msg) => { try { phone && phone.contentWindow && phone.contentWindow.postMessage(msg, location.origin); } catch (e) { /* not ready */ } };
   if (!word || !cv) return;
   word.classList.add("molten");
   if (RM) return;
@@ -63,7 +65,7 @@ export function mountMelt() {
     const hr = hero.getBoundingClientRect(), sr = shot && shot.getBoundingClientRect();
     stream = null;
     if (sr && sr.left - hr.left > right + 60) {
-      stream = { x0: left + 6, x1: right + 24, y0: base + 30, x2: sr.left - hr.left + 30, y2: sr.top - hr.top + sr.height * 0.32, split: 0.42 };
+      stream = { x0: left + 6, x1: right + 24, y0: base + 30, x2: sr.left - hr.left + 30, y2: sr.top - hr.top + sr.height * 0.22, split: 0.42 };
     }
   };
 
@@ -100,7 +102,7 @@ export function mountMelt() {
       if (flow.length < 26 + m * 30 && Math.random() < 0.5) flow.push({ s: Math.random() * 0.2, v: 0.12 + Math.random() * 0.1 });
       for (let i = flow.length - 1; i >= 0; i--) {
         const f = flow[i]; f.s += f.v * dt * (1 + m);
-        if (f.s >= 1) { flow.splice(i, 1); glow = Math.min(1, glow + 0.05); continue; }
+        if (f.s >= 1) { flow.splice(i, 1); glow = Math.min(1, glow + 0.05); tell({ alke: "gold", n: 0.01 }); continue; }
         const [x, y] = pathAt(f.s);
         cx.fillStyle = "rgba(255,246,214,0.95)"; cx.beginPath(); cx.arc(x, y, lw * 0.55 + 0.6, 0, 6.283); cx.fill();
       }
@@ -147,6 +149,6 @@ export function mountMelt() {
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", () => { layout(); });
   onScroll();
-  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(frame); }).observe(hero);
+  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; tell({ alke: "show", on }); if (on && !was) requestAnimationFrame(frame); }).observe(hero);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); requestAnimationFrame(frame); });
 }

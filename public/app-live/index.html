@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALKÉ app Home, live (alke.network hero)</title>
+<meta name="robots" content="noindex">
+<style>@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url(/fonts/SpaceGrotesk.woff2) format("woff2"); }</style>
+<!-- alke.network's hero phone (owner, 22 Dec 2026): the app's Home board (Nuru repo,
+     docs/design/alke-home, approved 19 Dec 2026) drilling live. The page sends {alke:'gold'} each time
+     its liquid gold reaches the phone: the drill speeds up and the number climbs. Not interactive. -->
+<style>
+:root {
+  --ink: #0B0F14;      /* every background: page, top bar, tabs, bottom bar. Solid, no pattern */
+  --card: #131A22;     /* the drill card */
+  --well: #171F29;     /* the square behind an app's icon, the small balance in the top bar */
+  --track: #28323E;    /* the empty part of a line */
+  --cream: #F4F0E8; --read: #E6E3DC; --haze: #B9C0C9; --mist: #A9B0BA; --fog: #8C949E;
+  --gold: #F4BB54; --violet: #A693FF; --soft: #C3B5FF; --copper: #EE9A68;
+  --m: 24px;           /* the side margin. 16 on phones narrower than 375 */
+  --safe: 44px;        /* the status bar, from the phone */
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: transparent; overflow: hidden; color: var(--cream); font-family: 'Space Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+svg { display: block; flex: none; }
+.page { padding: 0; } .phone, .phone * { pointer-events: none; } .scroll { overflow: hidden !important; }
+.phone { position: relative; width: 390px; height: 844px; border-radius: 40px; overflow: hidden; background: var(--ink); }
+.scroll { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+.home { flex: none; padding-bottom: 24px; }
+.tap { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- top bar: stays ---------- */
+.top { position: sticky; top: 0; z-index: 4; will-change: transform; height: calc(var(--safe) + 56px); padding: var(--safe) calc(var(--m) - 10px) 0 var(--m); background: var(--ink); display: flex; align-items: center; justify-content: space-between; }
+.me { height: 56px; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.me img { width: 40px; height: 40px; border-radius: 20px; object-fit: cover; }
+.me b { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me svg { margin-left: -4px; }
+.right { position: relative; display: flex; }
+.bell { position: relative; }
+.bell i { position: absolute; right: 11px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 2px var(--ink); }
+.small { position: absolute; right: 48px; top: 0; height: 44px; display: flex; align-items: center; opacity: 0; pointer-events: none; }   /* takes the scanner's place once the wallet line has scrolled away */
+.small span { height: 32px; padding: 0 12px; border-radius: 16px; background: var(--well); display: flex; align-items: center; gap: 4px; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- wallet: one line ---------- */
+.wallet { height: 48px; margin: 8px var(--m) 0; display: flex; align-items: center; }
+.sum { height: 48px; display: flex; align-items: center; font-size: 36px; line-height: 48px; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.sum em { font-style: normal; color: var(--fog); }
+.dots { display: flex; align-items: center; gap: 8px; color: var(--fog); font-size: 26px; letter-spacing: 0; }
+.dots i { width: 9px; height: 9px; border-radius: 5px; background: var(--fog); }
+.small .dots { gap: 4px; font-size: 14.5px; color: var(--mist); } .small .dots i { width: 5px; height: 5px; background: var(--mist); }
+.go { flex: 1; height: 48px; margin-right: -5px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 15px; font-weight: 500; color: var(--haze); }
+
+/* ---------- drill card: one skeleton, two states ---------- */
+.drill { position: relative; height: 128px; margin: 16px var(--m) 0; border-radius: 24px; overflow: hidden; background: var(--card); }
+.drill canvas { position: absolute; left: 0; top: 0; width: 100%; height: 128px; pointer-events: none; }
+.line { position: absolute; left: 16px; right: 16px; top: 84px; height: 4px; border-radius: 2px; background: var(--track); }      /* running: the 24 hours */
+.line i { display: block; height: 4px; border-radius: 2px; background: var(--gold); }
+.streak { position: absolute; left: 16px; right: 149px; top: 84px; display: flex; gap: 5px; }                                     /* waiting: the streak, up to 7 days */
+.streak i { flex: 1; height: 4px; border-radius: 2px; background: var(--track); } .streak i.on { background: var(--gold); }
+.open { position: absolute; inset: 0; width: 100%; }
+.title { position: absolute; left: 16px; top: 15px; font-size: 15.5px; line-height: 20px; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; }
+.title small { margin-left: 8px; font-size: 13.5px; font-weight: 500; color: var(--haze); opacity: 0; transition: opacity 0.35s; } .title small b { font-weight: 600; color: var(--gold); font-variant-numeric: tabular-nums; }
+.num { position: absolute; left: 16px; top: 38px; display: flex; align-items: baseline; white-space: nowrap; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; transform-origin: 0 60%; }
+.num em { font-style: normal; color: var(--fog); transition: color 0.4s; } .num span { margin-left: 7px; font-size: 14.5px; font-weight: 500; letter-spacing: 0; color: var(--haze); }
+.hero { position: absolute; left: 16px; top: 38px; font-size: 26px; line-height: 36px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+.foot { position: absolute; left: 16px; top: 98px; font-size: 13.5px; line-height: 18px; color: var(--haze); white-space: nowrap; }
+.start { position: absolute; right: 16px; top: 68px; width: 112px; height: 44px; border-radius: 14px; background: var(--gold); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 15.5px; font-weight: 700; }
+.invite { position: absolute; right: 0; bottom: 0; height: 44px; padding: 14px 12px 0 24px; display: flex; align-items: flex-start; font-size: 13.5px; line-height: 18px; font-weight: 600; color: var(--soft); } .invite span { display: flex; align-items: center; gap: 2px; }
+.melt { position: absolute; background: var(--gold); }
+.drill.on .streak, .drill.on .start, .drill:not(.on) .line, .drill:not(.on) .invite, .drill:not(.first) .hero, .drill.first .num, .drill:not(.melting) .melt, .drill.melting .invite { display: none; }
+.drill.on .num em { color: var(--gold); } .drill.news .title small { opacity: 1; }
+/* Start melts into the line, then the line runs back to its beginning: 24 hours, starting now */
+@keyframes melt {
+  0% { left: calc(100% - 128px); top: 68px; width: 112px; height: 44px; border-radius: 14px; }
+  46% { left: 16px; top: 84px; width: calc(100% - 32px); height: 4px; border-radius: 2px; }
+  100% { left: 16px; top: 84px; width: calc((100% - 32px) * 0.03); height: 4px; border-radius: 2px; }
+}
+@keyframes show { from { opacity: 0; } }
+.drill.melting .melt { animation: melt 0.75s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; } .drill.melting .title span, .drill.melting .foot { animation: show 0.3s ease-out; } .drill.fresh .invite { animation: show 0.35s ease-out; }
+
+/* ---------- apps ---------- */
+.apps { display: flex; justify-content: space-between; margin: 24px var(--m) 0; }
+.apps button { width: 64px; margin: 0 -8px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: #CBD0D6; white-space: nowrap; }
+.apps span { width: 48px; height: 48px; border-radius: 16px; background: var(--well); display: flex; align-items: center; justify-content: center; }
+
+/* ---------- chats ---------- */
+.talk { margin-top: 16px; }
+.tabs { position: sticky; top: calc(var(--safe) + 56px); z-index: 3; will-change: transform; height: 48px; margin-bottom: 8px; padding: 0 calc(var(--m) - 10px) 0 var(--m); background: var(--ink); display: flex; align-items: center; justify-content: space-between; }
+.tabs > div { display: flex; } .tabs [role=tablist] { gap: 24px; }
+.tabs [role=tab] { position: relative; height: 48px; display: flex; align-items: center; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--mist); }
+.tabs [aria-selected=true] { color: var(--cream); } .tabs [aria-selected=true]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--cream); }
+.edge { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(244, 240, 232, 0.07); opacity: 0; }        /* only while the tabs are stuck under the top bar */
+.row { position: relative; width: 100%; height: 72px; padding: 0 var(--m); display: flex; align-items: center; gap: 16px; }
+.face { position: relative; width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; flex: none; font-size: 19px; font-weight: 600; }
+.face img { width: 48px; height: 48px; border-radius: 24px; object-fit: cover; }
+.face.square { border-radius: 16px; }                                     /* only ALKÉ's own spaces: Support, General */
+.face u { position: absolute; right: 1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #35C98A; box-shadow: 0 0 0 2.5px var(--ink); }
+.two { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.two > span { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .two > span + span { height: 21px; }
+.who { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.who b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.005em; color: var(--read); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at { font-size: 12.5px; line-height: 18px; font-weight: 500; color: var(--fog); flex: none; font-variant-numeric: tabular-nums; } .at svg { display: inline-block; margin: 0 3px -3px 0; }
+.text { font-size: 14.5px; line-height: 21px; color: var(--mist); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.end { display: flex; align-items: center; gap: 6px; flex: none; }
+.count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--violet); color: var(--ink); font-size: 12.5px; line-height: 20px; font-weight: 700; text-align: center; }
+.row.new .who b { font-weight: 600; color: var(--cream); } .row.new .at { font-weight: 600; color: var(--violet); } .row.new .text { font-weight: 500; color: #DAD7D0; }
+.all { height: 56px; margin-left: var(--m); display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: var(--haze); }
+
+/* ---------- the roadmap's edge: the section itself stays as built, on a solid ground ---------- */
+.road { flex: none; margin-top: auto; border-radius: 30px 30px 0 0; background: #130E22; box-shadow: inset 0 1px 0 rgba(166, 147, 255, 0.22); padding: 2px var(--m) 84px; height: 160px; display: flex; align-items: center; justify-content: space-between; }
+.road b { display: block; font-size: 17px; line-height: 23px; font-weight: 600; letter-spacing: -0.01em; } .road small { font-size: 14.5px; line-height: 20px; color: #BDB4D6; }
+.road span { width: 44px; height: 44px; border-radius: 22px; background: #2A2148; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- bottom bar ---------- */
+.bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 84px; padding: 8px 8px 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; background: var(--ink); box-shadow: 0 -1px 0 rgba(244, 240, 232, 0.06); }   /* 64 high, plus the phone's own bottom inset */
+.bar button { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-size: 12px; line-height: 15px; font-weight: 500; color: var(--mist); }
+.bar span { position: relative; width: 34px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.bar .here { font-weight: 600; color: var(--cream); } .bar .kedo { font-weight: 600; color: var(--copper); } .bar .kedo svg { margin: -3px; }
+.bar i { position: absolute; left: 21px; top: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--violet); color: var(--ink); font-size: 11.5px; line-height: 18px; font-weight: 700; font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--ink); }
+
+.still * { animation: none !important; transition: none !important; }
+
+/* ---------- the list beside it, not part of the design ---------- */
+.play { width: min(340px, 100%); font-size: 15px; line-height: 21px; }
+.play h1 { font-size: 19px; line-height: 25px; font-weight: 600; } .play p { margin: 4px 0 14px; color: var(--haze); }
+.play > button, .play label { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 16px; margin-top: 8px; border-radius: 14px; background: #1C242F; font-weight: 500; cursor: pointer; }
+.play select { font: inherit; color: inherit; background: #2A3441; border: 0; border-radius: 10px; padding: 8px 10px; } .play input { width: 20px; height: 20px; accent-color: #A693FF; }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="phone">
+  <div class="scroll">
+    <div class="home">
+      <header class="top">
+        <button class="me" aria-label="Switch account. You are foundation.alke"><img src="assets/av.webp" alt=""><b>foundation.alke</b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9B0BA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
+        <div class="right">
+          <button class="small" aria-label="Open wallet"></button>
+          <button class="tap scan" aria-label="Scan to pay or add someone"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F4F0E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V6.2A2.2 2.2 0 0 1 6.2 4H8.5M15.5 4h2.3A2.2 2.2 0 0 1 20 6.2v2.3M20 15.5v2.3a2.2 2.2 0 0 1-2.2 2.2h-2.3M8.5 20H6.2A2.2 2.2 0 0 1 4 17.8v-2.3M7.5 12h9"/></svg></button>
+          <button class="tap bell" aria-label="Notifications, 1 new"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F4F0E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0c0 4.6 1.7 6.3 1.7 6.3h-15s1.7-1.7 1.7-6.3z"/><path d="M10 19.6a2.2 2.2 0 0 0 4 0"/></svg><i></i></button>
+        </div>
+      </header>
+
+      <section class="wallet" aria-label="Wallet">
+        <button class="sum" aria-label="Open wallet"></button>
+        <button class="tap eye"></button>
+        <button class="go" aria-hidden="true" tabindex="-1">Wallet<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </section>
+
+      <section class="drill">
+        <div class="line" role="progressbar" aria-label="Today’s drill" aria-valuemin="0" aria-valuemax="24"><i></i></div>
+        <div class="streak" role="img"></div>
+        <div class="melt"></div>
+        <canvas aria-hidden="true"></canvas>
+        <button class="open"><span class="title"><span></span><small aria-hidden="true"><b>+0.00</b> since last time</small></span><span class="num"><b style="font-weight:600"></b><em></em><span>ALKE</span></span><span class="hero">One tap a day</span><span class="foot"></span></button>
+        <button class="start">Start</button>
+        <button class="invite" aria-label="Invite friends to boost your drill"><span>Invite to boost<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      </section>
+
+      <nav class="apps" aria-label="Apps">
+        <button><span><svg aria-hidden="true" width="32" height="22" viewBox="4.3 8.3 23.4 15.4" fill="none" stroke="#E06A40" stroke-width="2.5"><circle cx="12" cy="16" r="6.5"/><circle cx="20" cy="16" r="6.5"/></svg></span>JollofSwap</button>
+        <button><span><svg aria-hidden="true" width="25" height="25" viewBox="4.6 5.8 22.8 22.8"><path d="M10.5 13.5a5.5 5.5 0 0 1 11 0" fill="none" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="13" width="22" height="15" rx="5" fill="#A78BFA"/></svg></span>ALKÉ Shop</button>
+        <button><span><svg aria-hidden="true" width="27" height="27" viewBox="6 6 88 88"><path d="M10 30V16a6 6 0 0 1 6-6h14M70 10h14a6 6 0 0 1 6 6v14M90 70v14a6 6 0 0 1-6 6H70M30 90H16a6 6 0 0 1-6-6V70" fill="none" stroke="#7F78B8" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 24L72 37V63L50 76L28 63V37Z" fill="#7556FF"/><path d="M50 24L72 37L50 50L28 37Z" fill="#9B85FF"/><path d="M50 50V76" stroke="#5A3BE8" stroke-width="2"/><rect x="18" y="47" width="64" height="6" rx="3" fill="#14C8E0"/></svg></span>ALKÉ Scan</button>
+        <button aria-label="Search apps"><span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4F0E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="5.8" height="5.8" rx="1.8"/><rect x="12.8" y="3.8" width="5.8" height="5.8" rx="1.8"/><rect x="3.8" y="12.8" width="5.8" height="5.8" rx="1.8"/><circle cx="16.2" cy="16.2" r="3.7"/><path d="M19 19l2 2"/></svg></span>Search</button>
+      </nav>
+
+      <section class="talk" aria-label="Chats">
+        <div class="tabs">
+          <div role="tablist" aria-label="Chats or groups"><button role="tab" aria-selected="true">Chats</button><button role="tab" aria-selected="false">Groups</button></div>
+          <div><button class="tap" aria-label="Search chats"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F0E8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.8 15.8L20.2 20.2"/></svg></button><button class="tap" aria-label="New chat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F0E8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 12.8v4.8a2.2 2.2 0 0 1-2.2 2.2H6.4a2.2 2.2 0 0 1-2.2-2.2V6.4a2.2 2.2 0 0 1 2.2-2.2h4.8"/><path d="M10 14l.6-3 7.6-7.6 2.4 2.4-7.6 7.6z"/></svg></button></div>
+          <span class="edge"></span>
+        </div>
+        <div class="rows"></div>
+        <button class="all"><span>All chats</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </section>
+    </div>
+    <section class="road" aria-label="ALKÉ Network roadmap"><div><b>ALKÉ Network roadmap</b><small>What’s live and what’s next</small></div><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F4F0E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 9l6.5 6.5L18.5 9"/></svg></span></section>
+  </div>
+
+  <nav class="bar" aria-label="Main">
+    <button class="here" aria-current="page"><span><svg aria-hidden="true" width="27" height="27" viewBox="0 0 100 100"><path d="M50 0C59.29 0 63.94 0 67.8 0.76Q73.62 1.92 78.85 4.72Q84.08 7.52 88.28 11.71Q92.48 15.91 95.27 21.14Q98.07 26.37 99.23 32.19C100.00 36.06 100.00 40.7 100.00 50.00L100 50C100 59.29 100 63.94 99.23 67.8Q98.07 73.62 95.27 78.85Q92.47 84.08 88.28 88.28Q84.08 92.48 78.85 95.27Q73.62 98.07 67.8 99.23C63.93 100.00 59.29 100.00 49.99 100.00L50 100C40.7 100 36.06 100 32.19 99.23Q26.37 98.07 21.14 95.27Q15.91 92.47 11.71 88.28Q7.52 84.08 4.72 78.85Q1.92 73.62 0.76 67.8C-0.00 63.93 -0.00 59.29 -0.00 49.99L0 50C0 40.7 0 36.06 0.76 32.19Q1.92 26.37 4.72 21.14Q7.52 15.91 11.71 11.71Q15.91 7.52 21.14 4.72Q26.37 1.92 32.19 0.76C36.06 -0.00 40.7 -0.00 50.00 -0.00L50 0Z" fill="#F4F0E8"/><path fill-rule="evenodd" d="M50 22.46Q51.1 22.46 52.11 22.88Q53.13 23.3 53.91 24.08Q54.69 24.86 55.11 25.88Q55.53 26.89 55.53 28L55.53 72Q55.53 73.1 55.11 74.11Q54.69 75.13 53.91 75.91Q53.13 76.69 52.11 77.11Q51.1 77.53 50 77.53Q48.89 77.53 47.88 77.11Q46.86 76.69 46.08 75.91Q45.3 75.13 44.88 74.11Q44.46 73.1 44.46 72L44.46 28Q44.46 26.89 44.88 25.88Q45.3 24.86 46.08 24.08Q46.86 23.3 47.88 22.88Q48.89 22.46 50 22.46ZM82.57 43.42L75.99 50L82.57 56.57Q83.32 57.32 83.72 58.3Q84.13 59.28 84.13 60.35Q84.13 61.41 83.72 62.39Q83.32 63.37 82.57 64.12Q81.82 64.87 80.84 65.27Q79.86 65.68 78.8 65.68Q77.73 65.68 76.75 65.27Q75.77 64.87 75.02 64.12L64.67 53.77Q64.3 53.39 64.01 52.96Q63.72 52.52 63.52 52.04Q63.32 51.55 63.22 51.04Q63.11 50.52 63.11 50Q63.11 49.47 63.22 48.96Q63.32 48.44 63.52 47.95Q63.72 47.47 64.01 47.03Q64.3 46.6 64.67 46.22L75.02 35.87Q75.4 35.5 75.83 35.21Q76.27 34.92 76.75 34.72Q77.24 34.52 77.76 34.42Q78.27 34.31 78.8 34.31Q79.32 34.31 79.84 34.42Q80.35 34.52 80.84 34.72Q81.32 34.92 81.76 35.21Q82.19 35.5 82.57 35.87Q83.32 36.62 83.72 37.6Q84.13 38.58 84.13 39.65Q84.13 40.71 83.72 41.69Q83.32 42.67 82.57 43.42ZM35.32 46.22L24.97 35.87Q24.22 35.12 23.24 34.72Q22.26 34.31 21.2 34.31Q20.13 34.31 19.15 34.72Q18.17 35.12 17.42 35.87Q17.05 36.25 16.76 36.68Q16.47 37.12 16.27 37.6Q16.07 38.09 15.97 38.61Q15.86 39.12 15.86 39.65Q15.86 40.17 15.97 40.69Q16.07 41.2 16.27 41.69Q16.47 42.17 16.76 42.61Q17.05 43.04 17.42 43.42L24.00 50L17.42 56.57Q17.05 56.95 16.76 57.38Q16.47 57.82 16.27 58.3Q16.07 58.79 15.97 59.31Q15.86 59.82 15.86 60.35Q15.86 60.87 15.97 61.39Q16.07 61.9 16.27 62.39Q16.47 62.87 16.76 63.31Q17.05 63.74 17.42 64.12Q18.17 64.87 19.15 65.27Q20.13 65.68 21.2 65.68Q22.26 65.68 23.24 65.27Q24.22 64.87 24.97 64.12L35.32 53.77Q35.69 53.39 35.98 52.96Q36.27 52.52 36.47 52.04Q36.67 51.55 36.78 51.04Q36.88 50.52 36.88 50Q36.88 49.47 36.78 48.96Q36.67 48.44 36.47 47.95Q36.27 47.47 35.98 47.03Q35.69 46.6 35.32 46.22Z" fill="#0B0F14"/></svg></span>Home</button>
+    <button aria-label="Chats, 4 unread"><span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 4.8h11.6A2.2 2.2 0 0 1 20 7v7.6a2.2 2.2 0 0 1-2.2 2.2h-6.3L7.3 20v-3.2H6.2A2.2 2.2 0 0 1 4 14.6V7a2.2 2.2 0 0 1 2.2-2.2z"/></svg><i aria-hidden="true">4</i></span>Chats</button>
+    <button class="kedo" aria-label="Ask Kedo, ALKÉ’s AI operator"><span><svg aria-hidden="true" width="38" height="38" viewBox="7 7 86 86"><path fill-rule="evenodd" d="M50 10C59.3 10 63.95 10 67.76 11.02Q71.58 12.04 75 14.01Q78.42 15.99 81.21 18.78Q84.00 21.57 85.98 25Q87.95 28.42 88.97 32.23C90 36.05 90 40.7 90 50L90 50C90 59.3 90 63.95 88.97 67.76Q87.95 71.58 85.98 75Q84.00 78.42 81.21 81.21Q78.42 84.00 75 85.98Q71.58 87.95 67.76 88.97C63.95 90 59.3 90 50 90L50 90C40.7 90 36.05 90 32.23 88.97Q28.42 87.95 25 85.98Q21.57 84.00 18.78 81.21Q15.99 78.42 14.01 75Q12.04 71.58 11.02 67.76C10 63.95 10 59.3 10 50L10 50C10 40.7 10 36.05 11.02 32.23Q12.04 28.42 14.01 25Q15.99 21.57 18.78 18.78Q21.57 15.99 25 14.01Q28.42 12.04 32.23 11.02C36.05 10 40.7 10 50 10Z" fill="#171F29" stroke="#EE9A68" stroke-opacity="0.6" stroke-width="3.4"/><path fill-rule="evenodd" d="M38.4 61.5L38.4 38.5Q38.4 37.62 38.06 36.81Q37.73 36.00 37.11 35.38Q36.49 34.77 35.68 34.43Q34.87 34.1 34 34.1Q33.12 34.1 32.31 34.43Q31.5 34.77 30.88 35.38Q30.27 36.00 29.93 36.81Q29.6 37.62 29.6 38.5L29.6 61.5Q29.6 62.37 29.93 63.18Q30.27 63.99 30.88 64.61Q31.5 65.23 32.31 65.56Q33.12 65.9 34 65.9Q34.87 65.9 35.68 65.56Q36.49 65.23 37.11 64.61Q37.73 63.99 38.06 63.18Q38.4 62.37 38.4 61.5ZM60.51 50L69.00 41.5Q69.6 40.9 69.92 40.12Q70.25 39.34 70.25 38.5Q70.25 37.65 69.92 36.87Q69.6 36.09 69.00 35.49Q68.4 34.89 67.62 34.57Q66.84 34.25 66 34.25Q65.15 34.25 64.37 34.57Q63.59 34.89 62.99 35.49L51.49 46.99Q50.89 47.59 50.57 48.37Q50.25 49.15 50.25 50Q50.25 50.84 50.57 51.62Q50.89 52.4 51.49 53.00L62.99 64.5Q63.59 65.1 64.37 65.42Q65.15 65.75 66 65.75Q66.84 65.75 67.62 65.42Q68.4 65.1 69.00 64.5Q69.6 63.9 69.92 63.12Q70.25 62.34 70.25 61.5Q70.25 60.65 69.92 59.87Q69.6 59.09 69.00 58.49L60.51 50Z" fill="#F4F0E8"/><path fill-rule="evenodd" d="M71.6 25Q71.6 25.67 71.85 26.3Q72.11 26.92 72.59 27.4Q73.07 27.88 73.69 28.14Q74.32 28.4 75 28.4Q75.67 28.4 76.3 28.14Q76.92 27.88 77.4 27.4Q77.88 26.92 78.14 26.3Q78.4 25.67 78.4 25Q78.4 24.32 78.14 23.69Q77.88 23.07 77.4 22.59Q76.92 22.11 76.3 21.85Q75.67 21.6 75 21.6Q74.32 21.6 73.69 21.85Q73.07 22.11 72.59 22.59Q72.11 23.07 71.85 23.69Q71.6 24.32 71.6 25Z" fill="#EE9A68"/></svg></span>Ask Kedo</button>
+    <button><span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 7.5V6a1.7 1.7 0 0 0-2.1-1.6L5.6 6.5A2 2 0 0 0 4 8.5M6 7.5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>Wallet</button>
+    <button><span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="6" height="6" rx="1.8"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.8"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.8"/><circle cx="16.5" cy="16.5" r="3"/></svg></span>Apps</button>
+  </nav>
+</div>
+
+</div>
+
+<script>
+// The small drill on Home. One canvas covers the card; units are points. Calm at rest: the bit turns slowly and the number ticks.
+// When Home opens it speeds up once and a short stream of gold runs into the number.
+class DrillMini {
+  constructor(bit, on) {
+    // bit: the picture with 12 frames of 150 × 144 side by side. on: { now(), number(v) }
+    this.bit = bit;
+    this.on = on;
+    // the card, the line the drill stands on while it runs, and the top of the Start button it waits on
+    this.w = 342;
+    this.h = 128;
+    this.line = 84;
+    this.rest = 68;
+    // where the point of the bit is now
+    this.at = 84;
+    // where the gold lands: the end of the number
+    this.to = { x: 150, y: 56 };
+    // closed rings round the bit: one for each rig level, 0 to 4
+    this.level = 0;
+    // live: a drill is running. calm: the phone asks for less motion
+    this.live = true;
+    this.calm = false;
+    this.t = 0;
+    this.v = 0;
+    this.surge = 0;
+    this.turn = 0;
+    this.next = 0;
+    this.due = 0;
+    this.catchUp = null;
+    this.gold = [];
+    this.chips = [];
+    this.seed = 11;
+  }
+  rnd() {
+    this.seed = (this.seed * 16807) % 2147483647;
+    return this.seed / 2147483647;
+  }
+  // the picture is scaled so that its top meets the card's top when its point is on the line
+  size() {
+    return this.line / 97.5;
+  }
+  tip() {
+    return { x: this.w - 78 * this.size(), y: this.at };
+  }
+  open(from) {
+    if (this.calm) {
+      this.on.number(this.on.now());
+      return;
+    }
+    this.on.number(from);
+    this.surge = 1;
+    this.next = 0;
+    this.catchUp = { from, t: -0.5 };
+  }
+  step(dt) {
+    this.t += dt;
+    this.surge = Math.max(0, this.surge - dt);
+    // waiting on Start: still, with a slow half turn every five seconds
+    const want = !this.live ? (this.t % 5 > 4.4 ? 1.1 : 0) : this.surge > 0 ? 4.6 : 0.7 + 0.1 * this.level;
+    this.at += ((this.live ? this.line : this.rest) - this.at) * (1 - Math.exp(-dt / 0.1));
+    this.v += (want - this.v) * (1 - Math.exp(-dt / (want > this.v ? 0.12 : 0.5)));
+    this.turn = (this.turn + dt * 0.4 * this.v) % 1;
+    if (this.surge > 0.15) {
+      this.next -= dt;
+      if (this.next <= 0) {
+        this.next = 0.075;
+        this.gold.push({ t: 0, d: 0.62 + 0.16 * this.rnd(), a: this.rnd(), b: this.rnd(), r: 1.2 + 0.6 * this.rnd() });
+      }
+    }
+    for (const g of this.gold) g.t += dt / g.d;
+    this.gold = this.gold.filter((g) => g.t < 1);
+    for (this.due += dt * (!this.live ? 0 : this.v > 1.6 ? 26 : 3); this.due >= 1; this.due--) {
+      const a = -Math.PI * (0.08 + 0.84 * this.rnd()),
+        s = (20 + 34 * this.rnd()) * (0.8 + 0.1 * this.v);
+      this.chips.push({ t: 0, d: 0.24 + 0.24 * this.rnd(), x: Math.cos(a) * s, y: Math.sin(a) * s, r: 0.5 + 0.5 * this.rnd() });
+    }
+    for (const p of this.chips) p.t += dt;
+    this.chips = this.chips.filter((p) => p.t < p.d);
+    if (this.catchUp) {
+      const c = this.catchUp;
+      c.t += dt;
+      const p = Math.min(1, Math.max(0, c.t / 1.1));
+      this.on.number(c.from + (this.on.now() - c.from) * (1 - Math.pow(1 - p, 3)));
+      if (p >= 1) this.catchUp = null;
+    } else if (this.live) this.on.number(this.on.now());
+  }
+  draw(canvas, scale) {
+    const c = canvas.getContext('2d'),
+      T = this.tip(),
+      k = this.size(),
+      W = Math.round(this.w * scale),
+      H = Math.round(this.h * scale),
+      full = 2 * Math.PI;
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W;
+      canvas.height = H;
+    }
+    c.setTransform(scale, 0, 0, scale, 0, 0);
+    c.clearRect(0, 0, this.w, this.h);
+    const hot = Math.min(1, Math.max(0, (this.v - 1.2) / 3.4)),
+      dot = (x, y, r) => {
+        c.beginPath();
+        c.arc(x, y, r, 0, full);
+        c.fill();
+      };
+    // a little warm light at the point, nothing more
+    const R = 36 + 32 * hot,
+      l = c.createRadialGradient(T.x, T.y, 0, T.x, T.y, R),
+      o = this.live ? 0.06 + 0.2 * hot : 0;
+    l.addColorStop(0, 'rgba(244,187,84,' + o + ')');
+    l.addColorStop(1, 'rgba(244,187,84,0)');
+    c.fillStyle = l;
+    c.fillRect(T.x - R, T.y - R, 2 * R, 2 * R);
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, this.w, this.at);
+    c.clip();
+    for (let i = 0; i < this.level; i++) this.ring(c, i, true);
+    // the bit: one frame melts into the next, so a slow turn stays smooth
+    const f = this.turn * 12,
+      a = Math.floor(f) % 12,
+      mix = f - Math.floor(f),
+      u = this.bit.naturalWidth / 12,
+      v = this.bit.naturalHeight,
+      z = 1.016 * k,
+      bx = T.x - 72 * z + (this.calm ? 0 : hot * 0.5 * Math.sin(this.t * 61)),
+      by = T.y - 97.5 * z;
+    // 1 point is cut off both sides of a frame, or the next frame shows there as a faint line
+    const cut = u / 150,
+      put = (n) => c.drawImage(this.bit, n * u + cut, 0, u - 2 * cut, v, bx + z, by, 148 * z, 144 * z);
+    put(a);
+    if (!this.calm && mix > 0.02) {
+      c.globalAlpha = mix;
+      put((a + 1) % 12);
+      c.globalAlpha = 1;
+    }
+    for (let i = 0; i < this.level; i++) this.ring(c, i, false);
+    c.restore();
+    c.fillStyle = '#FCD27C';
+    for (const p of this.chips) {
+      c.globalAlpha = 1 - p.t / p.d;
+      dot(T.x + p.x * p.t, T.y - 1 + p.y * p.t + 80 * p.t * p.t, p.r);
+    }
+    for (const g of this.gold) {
+      const x = this.to.x + (g.a - 0.5) * 14,
+        y = this.to.y + (g.b - 0.5) * 8,
+        mx = (T.x + x) / 2 + 10,
+        my = 4 + 18 * g.a,
+        e = g.t * g.t * (1.9 - 0.9 * g.t),
+        o2 = Math.min(1, g.t * 7) * Math.min(1, (1 - g.t) * 7);
+      for (let j = 4; j >= 0; j--) {
+        const q = Math.max(0, e - j * 0.026),
+          r = 1 - q;
+        c.globalAlpha = j ? o2 * 0.1 * (5 - j) : o2;
+        c.fillStyle = j ? '#F4BB54' : '#FFE2A0';
+        dot(r * r * T.x + 2 * r * q * mx + q * q * x, r * r * T.y + 2 * r * q * my + q * q * y, g.r * (1 - j * 0.1));
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  // the back half of a ring is drawn before the bit, the front half after it
+  ring(c, i, back) {
+    const k = this.size(),
+      T = this.tip(),
+      s = (38 + 19 * i) * k,
+      p = back ? Math.PI : 0;
+    c.save();
+    c.translate(T.x + 0.475 * s, T.y - 0.88 * s);
+    c.rotate(0.495);
+    const arc = (w, color, alpha) => {
+      c.globalAlpha = alpha;
+      c.strokeStyle = color;
+      c.lineWidth = w;
+      c.beginPath();
+      c.ellipse(0, 0, 32 * k, 10 * k, 0, p, p + Math.PI);
+      c.stroke();
+    };
+    arc(3.2, back ? '#6A58C9' : '#9480FA', back ? 0.8 : 1);
+    if (!back) {
+      c.globalAlpha = 0.8;
+      c.strokeStyle = '#D8CFFF';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.ellipse(0, 0, 32 * k, 10 * k, 0, 1.1, 2.2);
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+
+/* ---------- the chat rows ---------- */
+
+const $ = (s) => document.querySelector(s);
+const I = {
+  headset: '<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 14.5V12a7.5 7.5 0 0 1 15 0v2.5"/><path d="M4.5 13.8h1.7a1.8 1.8 0 0 1 1.8 1.8v2.1a1.8 1.8 0 0 1-1.8 1.8h0a1.7 1.7 0 0 1-1.7-1.7zM19.5 13.8h-1.7a1.8 1.8 0 0 0-1.8 1.8v2.1a1.8 1.8 0 0 0 1.8 1.8h0a1.7 1.7 0 0 0 1.7-1.7z"/></svg>',
+  alke: '<svg aria-hidden="true" width="29" height="29" viewBox="14 14 72 72"><path fill-rule="evenodd" d="M50 22.46Q51.1 22.46 52.11 22.88Q53.13 23.3 53.91 24.08Q54.69 24.86 55.11 25.88Q55.53 26.89 55.53 28L55.53 72Q55.53 73.1 55.11 74.11Q54.69 75.13 53.91 75.91Q53.13 76.69 52.11 77.11Q51.1 77.53 50 77.53Q48.89 77.53 47.88 77.11Q46.86 76.69 46.08 75.91Q45.3 75.13 44.88 74.11Q44.46 73.1 44.46 72L44.46 28Q44.46 26.89 44.88 25.88Q45.3 24.86 46.08 24.08Q46.86 23.3 47.88 22.88Q48.89 22.46 50 22.46ZM82.57 43.42L75.99 50L82.57 56.57Q83.32 57.32 83.72 58.3Q84.13 59.28 84.13 60.35Q84.13 61.41 83.72 62.39Q83.32 63.37 82.57 64.12Q81.82 64.87 80.84 65.27Q79.86 65.68 78.8 65.68Q77.73 65.68 76.75 65.27Q75.77 64.87 75.02 64.12L64.67 53.77Q64.3 53.39 64.01 52.96Q63.72 52.52 63.52 52.04Q63.32 51.55 63.22 51.04Q63.11 50.52 63.11 50Q63.11 49.47 63.22 48.96Q63.32 48.44 63.52 47.95Q63.72 47.47 64.01 47.03Q64.3 46.6 64.67 46.22L75.02 35.87Q75.4 35.5 75.83 35.21Q76.27 34.92 76.75 34.72Q77.24 34.52 77.76 34.42Q78.27 34.31 78.8 34.31Q79.32 34.31 79.84 34.42Q80.35 34.52 80.84 34.72Q81.32 34.92 81.76 35.21Q82.19 35.5 82.57 35.87Q83.32 36.62 83.72 37.6Q84.13 38.58 84.13 39.65Q84.13 40.71 83.72 41.69Q83.32 42.67 82.57 43.42ZM35.32 46.22L24.97 35.87Q24.22 35.12 23.24 34.72Q22.26 34.31 21.2 34.31Q20.13 34.31 19.15 34.72Q18.17 35.12 17.42 35.87Q17.05 36.25 16.76 36.68Q16.47 37.12 16.27 37.6Q16.07 38.09 15.97 38.61Q15.86 39.12 15.86 39.65Q15.86 40.17 15.97 40.69Q16.07 41.2 16.27 41.69Q16.47 42.17 16.76 42.61Q17.05 43.04 17.42 43.42L24.00 50L17.42 56.57Q17.05 56.95 16.76 57.38Q16.47 57.82 16.27 58.3Q16.07 58.79 15.97 59.31Q15.86 59.82 15.86 60.35Q15.86 60.87 15.97 61.39Q16.07 61.9 16.27 62.39Q16.47 62.87 16.76 63.31Q17.05 63.74 17.42 64.12Q18.17 64.87 19.15 65.27Q20.13 65.68 21.2 65.68Q22.26 65.68 23.24 65.27Q24.22 64.87 24.97 64.12L35.32 53.77Q35.69 53.39 35.98 52.96Q36.27 52.52 36.47 52.04Q36.67 51.55 36.78 51.04Q36.88 50.52 36.88 50Q36.88 49.47 36.78 48.96Q36.67 48.44 36.47 47.95Q36.27 47.47 35.98 47.03Q35.69 46.6 35.32 46.22Z" fill="#C3B5FF"/></svg>',
+  calendar: '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10V7.2A2.2 2.2 0 0 0 17.8 5H6.2A2.2 2.2 0 0 0 4 7.2v10.6A2.2 2.2 0 0 0 6.2 20h3.3M8 3v3.8M16 3v3.8M4 10h6.5"/><circle cx="16" cy="16" r="4.8"/><path d="M16 13.8V16l1.4 1.2"/></svg>',
+  people: '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.2" cy="8.2" r="3.3"/><path d="M3 19.2c0-3.3 2.7-5.3 6.2-5.3s6.2 2 6.2 5.3M15.2 5.2a3.3 3.3 0 0 1 0 6M17.5 14.3c2.100.7 3.5 2.4 3.5 4.9"/></svg>',
+  pinned: '<svg role="img" aria-label="Pinned" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C949E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.5V21M8.5 4h7M9.5 4v6.2L6.8 13.6v1.9h10.4v-1.9l-2.7-3.4V4"/></svg>',
+  muted: '<svg role="img" aria-label="Muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C949E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M17.6 13.3c-.3-.9-.4-2-.4-3.3a5.2 5.2 0 0 0-8.3-4.2M6.9 8.6c-.1.5-.1.9-.1 1.4 0 4.2-1.6 5.8-1.6 5.8h9.7M10.2 18.8a2 2 0 0 0 3.6 0"/></svg>',
+  sent: '<svg role="img" aria-label="Sent" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C949E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.6 4.6L19.5 7"/></svg>',
+  read: '<svg role="img" aria-label="Read" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A693FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.8l4.6 4.6L16 7.3M11.6 16.3l1.1 1.1L22 7.3"/></svg>',
+  official: '<svg role="img" aria-label="Official" width="17" height="17" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#3D97F7"/><path d="M8.4 12.2l2.5 2.5 4.9-5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  eye: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9B0BA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  eyeOff: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9B0BA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M9.9 6a9.6 9.6 0 0 1 2.1-.2c6 0 9.5 6.2 9.5 6.2a17 17 0 0 1-2.7 3.4M14.1 14.2a3 3 0 0 1-4.2-4.2M6.6 7.5A16 16 0 0 0 2.5 12S6 18.2 12 18.2c1.6 0 3-.4 4.2-1"/></svg>',
+};
+
+// Every state a row can have. README.md says where each one comes from in the app.
+const chats = [
+  { name: 'Support', text: 'We’re here if you need us', at: 'Tue', official: true, pinned: true, face: ['square', '#132739', I.headset, 'border: 1px solid #235584; color: #4BA3FF'] },
+  { name: 'General', text: 'Maria: The meetup moved to Saturday', at: '14:06', unread: 3, official: true, group: true, face: ['square', '#2E2856', I.alke] },
+  { name: 'Kofi', text: 'Sent you 20 ALKE', at: '13:52', unread: 1, online: true, face: ['', '#1D3029', 'K', 'color: #93D5B4'] },
+  { name: 'ALKE Bi-weekly Sync', text: 'You: Notes are in the doc', at: '09:02', mine: 'read', group: true, face: ['', '#1E1D2E', I.calendar, 'color: #A693FF'] },
+  { name: '7Tribes Official Group', text: 'Welcome to 7Tribes', at: 'Yesterday', muted: true, group: true, face: ['', '#262E3A', I.people, 'color: #F0A3B7'] },
+  { name: 'Ama', text: 'See you at the meetup', at: 'Yesterday', face: ['', '#1C2F40', 'A', 'color: #9CCBF0'] },
+  { name: 'Alké Builders', text: 'Alex: Draft is ready for review', at: 'Yesterday', group: true, photo: 'assets/builders.webp' },
+  { name: 'Dev Community', text: 'Maria: Deployed to testnet', at: 'Thu', group: true, photo: 'assets/dev.webp' },
+  { name: 'Alex', text: 'Looks good, merging now', at: 'Thu', mine: 'sent', online: true, face: ['', '#2E2856', 'A', 'color: #C3B5FF'] },
+  { name: 'Nia', text: 'Voice message, 0:24', at: 'Wed', face: ['', '#342335', 'N', 'color: #E7A9CF'] },
+  { name: 'Monrovia Meetup', text: 'James: Photos from today', at: 'Tue', group: true, face: ['', '#2E2856', I.people, 'color: #C3B5FF'] },
+  { name: 'Tunde', text: 'Thank you!', at: 'Tue', face: ['', '#1D3029', 'T', 'color: #93D5B4'] },
+];
+
+function row(c) {
+  const [shape, ground, inside, style = ''] = c.face || [];
+  const face = c.photo ? `<span class="face"><img src="${c.photo}" alt=""></span>` : `<span class="face ${shape}" style="background: ${ground}; ${style}">${inside}${c.online ? '<u role="img" aria-label="Online"></u>' : ''}</span>`;
+  const mine = c.mine === 'read' ? I.read : c.mine === 'sent' ? I.sent : '';
+  // under the time: muted, then pinned, then the unread count
+  const end = (c.muted ? I.muted : '') + (c.pinned ? I.pinned : '') + (c.unread ? `<span class="count" aria-label="${c.unread} unread">${c.unread}</span>` : '');
+  return `<button class="row${c.unread ? ' new' : ''}">${face}<span class="two"><span><span class="who"><b>${c.name}</b>${c.official ? I.official : ''}</span><span class="at">${mine}${c.at}</span></span><span><span class="text">${c.text}</span>${end ? `<span class="end">${end}</span>` : ''}</span></span></button>`;
+}
+
+let groups = false;
+function showChats() {
+  $('.rows').innerHTML = chats.filter((c) => !groups || c.group).map(row).join('');
+  $('.all span').textContent = groups ? 'All groups' : 'All chats';
+  document.querySelectorAll('[role=tab]').forEach((t, i) => t.setAttribute('aria-selected', String(groups === (i === 1))));
+  onScroll();
+}
+document.querySelectorAll('[role=tab]').forEach((t, i) => (t.onclick = () => { groups = i === 1; showChats(); }));
+
+/* ---------- scrolling: the balance moves into the top bar, the tabs stop under it ---------- */
+
+const scroller = $('.scroll');
+const cut = (v) => Math.max(0, Math.min(1, v));
+function onScroll() {
+  const y = scroller.scrollTop, head = $('.top').offsetHeight, road = $('.road').offsetTop - y;
+  const p = cut((y - 16) / 32);                                   // from 16 to 48 points of scrolling
+  $('.wallet').style.opacity = 1 - p;
+  $('.scan').style.opacity = 1 - p;
+  $('.scan').style.pointerEvents = p > 0.6 ? 'none' : 'auto';
+  Object.assign($('.small').style, { opacity: p, transform: `translateY(${8 * (1 - p)}px)`, pointerEvents: p > 0.6 ? 'auto' : 'none' });
+  $('.edge').style.opacity = y >= $('.talk').offsetTop - head - 1 ? 1 : 0;
+  // the top bar and the tabs fade as the roadmap reaches them
+  $('.top').style.opacity = cut((road - head + 48) / 48);
+  $('.tabs').style.opacity = cut((road - head - 24) / 64);
+}
+scroller.addEventListener('scroll', onScroll, { passive: true });
+
+/* ---------- the wallet line ---------- */
+
+let hidden = false;
+const six = '<i></i>'.repeat(6), four = '<i></i>'.repeat(4);
+function showWallet() {
+  $('.sum').innerHTML = hidden ? `<span class="dots">$${six}</span>` : '<span>$703<em>.29</em></span>';
+  $('.small').innerHTML = `<span>${hidden ? `<span class="dots" style="height:auto;padding:0;background:none">$${four}</span>` : '$703.29'}</span>`;
+  $('.eye').innerHTML = hidden ? I.eyeOff : I.eye;
+  $('.eye').setAttribute('aria-label', hidden ? 'Show wallet balance' : 'Hide wallet balance');
+}
+$('.eye').onclick = () => { hidden = !hidden; showWallet(); };
+
+/* ---------- the drill card ---------- */
+
+const card = $('.drill'), canvas = $('.drill canvas');
+const app = { rewards: 0, perSecond: 0.0012, awayGain: 0, on: true, hoursLeft: 24, streak: 7, first: false };
+let began = performance.now(), lastSeen = null, timers = [];
+const later = (ms, f) => timers.push(setTimeout(f, ms));
+const now = () => app.rewards + (app.on ? ((performance.now() - began) / 1000) * app.perSecond : 0);   // it only grows while a drill runs
+const floor2 = (v) => (Math.floor(v * 100 + 1e-6) / 100).toFixed(2);
+
+function writeNumber(v) {                                         // 2131.681916 -> "2,131" and ".68". The drill screen shows all of it
+  const s = floor2(v);
+  $('.num b').textContent = Number(s.slice(0, -3)).toLocaleString('en-US');
+  $('.num em').textContent = s.slice(-3);
+  if (lastSeen != null) $('.title small b').textContent = '+' + floor2(Math.max(0, v - lastSeen));
+}
+
+function showCard() {
+  card.classList.toggle('on', app.on);
+  card.classList.toggle('first', app.first && !app.on);
+  card.setAttribute('aria-label', app.on ? 'Drilling' : 'Daily drill');
+  $('.title span').textContent = app.on ? 'Drilling' : app.first ? 'Daily drill' : `Day ${app.streak + 1} is ready`;
+  $('.foot').textContent = app.on ? `${app.hoursLeft} h left` : app.first ? 'Drill ALKE for free' : app.streak ? '21 h to keep your streak' : 'Start a new streak';
+  $('.line i').style.width = `${Math.max(3, ((24 - app.hoursLeft) / 24) * 100)}%`;
+  $('.streak').innerHTML = Array.from({ length: 7 }, (_, i) => `<i${i < app.streak && !app.first ? ' class="on"' : ''}></i>`).join('');
+  $('.streak').setAttribute('aria-label', app.streak && !app.first ? `${app.streak} days in a row` : 'No streak yet');
+  $('.start').setAttribute('aria-label', app.first ? 'Start your first drill' : `Start day ${app.streak + 1}`);
+  // Level 4 is the deepest: no more boost to promise
+  $('.invite').setAttribute('aria-label', live.level < 4 ? 'Invite friends to boost your drill' : 'Invite friends');
+  $('.invite span').firstChild.textContent = live.level < 4 ? 'Invite to boost' : 'Invite friends';
+  live.live = app.on;
+  writeNumber(now());
+}
+
+// Home comes on screen. gain: what was drilled since the last time
+function open(gain) {
+  timers.forEach(clearTimeout); timers = [];
+  card.classList.remove('melting', 'fresh', 'news');
+  began = performance.now();
+  Object.assign(live, { catchUp: null, surge: 0, gold: [] });
+  const tell = app.on && gain >= 0.01 && !live.calm;
+  lastSeen = now() - gain;
+  showCard();
+  live.at = app.on ? live.line : live.rest;
+  card.classList.toggle('news', tell);
+  if (tell) later(2800, () => card.classList.remove('news'));
+  if (app.on) live.open(tell ? lastSeen : now());
+}
+
+// Start: the button melts into the line, the drill drops onto it, the number starts to move
+$('.start').onclick = () => {
+  Object.assign(app, { on: true, hoursLeft: 24 });
+  began = performance.now(); lastSeen = null;
+  showCard();
+  if (!live.calm) { card.classList.add('melting', 'fresh'); later(780, () => card.classList.remove('melting')); }
+  live.open(now());
+};
+
+const bit = new Image();
+const live = new DrillMini(bit, { now, number: writeNumber });
+live.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+card.classList.toggle('still', live.calm);
+
+let then = performance.now();
+// gold from the page: each drop that reaches the phone speeds the drill up and adds to the number
+let showing = true;
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.alke === 'gold' && app.on) { app.rewards += e.data.n || 0.01; if (!live.calm) live.surge = Math.max(live.surge, 0.45); }
+  if (e.data.alke === 'show') showing = !!e.data.on;
+});
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (!showing) { then = t; return; }
+  const dt = Math.min(0.05, (t - then) / 1000); then = t;
+  live.w = card.clientWidth;
+  const cents = $('.num em'); live.to.x = 16 + cents.offsetLeft + cents.offsetWidth / 2;
+  if (live.calm) { live.at = app.on ? live.line : live.rest; if (app.on) writeNumber(now()); } else live.step(dt);
+  live.draw(canvas, Math.min(3, Math.max(2, devicePixelRatio)));
+}
+
+bit.src = 'assets/drill.webp';
+showChats(); showWallet();
+bit.decode().then(() => document.fonts.ready).then(() => { open(app.awayGain); requestAnimationFrame(frame); });
+
+</script>
+</body>
+</html>
