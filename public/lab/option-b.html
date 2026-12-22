@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · B · Depth scan</title>
+<link rel="stylesheet" href="/lab/lab.css">
+</head>
+<body data-opt="b">
+<script src="/lab/lab.js"></script>
+<script>
+// B · Depth scan: the rock rises as you go deeper; a scan sweeps it; the gold lights where the scan
+// has passed; a readout shows depth and era (live network → upgrade → post-quantum era).
+const cv = document.getElementById("scene"), cx = cv.getContext("2d");
+const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+const LINES = 70, SAMPLES = 90;
+const ph = [...Array(LINES)].map((_, i) => [rnd(i, 1) * 6.3, rnd(i, 2) * 6.3, 0.6 + rnd(i, 3) * 1.4]);
+const ERAS = [[0, "LIVE NETWORK"], [1.2, "THE UPGRADE"], [3.6, "POST-QUANTUM ERA"]];
+const lit = new Float32Array(SAMPLES + 1);
+let last = 0;
+function vein(xn, t) { return 0.5 + 0.16 * Math.sin(xn * 5.2 + 0.8) + 0.07 * Math.sin(xn * 13.1 + t * 0.2); }
+function frame(ms) {
+  const t = LAB.reduced ? 0 : ms / 1000, dt = Math.min(0.05, t - last); last = t;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== innerWidth * dpr) { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+  const W = cv.width, H = cv.height, p = LAB.pos;
+  cx.fillStyle = "#0B0E14"; cx.fillRect(0, 0, W, H);
+  const scan = LAB.reduced ? 0.62 : ((t / 3.6) % 1);           // the sweep, left to right
+  const sx = scan * W;
+  // rock: layered lines that rise as you go deeper
+  const lift = p * H * 0.55, gap = H * 1.9 / LINES;
+  for (let l = 0; l < LINES; l++) {
+    const base = ((l * gap - lift) % (H * 1.9) + H * 1.9) % (H * 1.9) - H * 0.4;
+    if (base < -60 || base > H + 60) continue;
+    const [a, b, f] = ph[l];
+    cx.beginPath();
+    for (let s = 0; s <= SAMPLES; s++) {
+      const xn = s / SAMPLES, x = xn * W;
+      const y = base + Math.sin(xn * 6.3 * f + a) * 14 * dpr + Math.sin(xn * 17 + b) * 5 * dpr;
+      s ? cx.lineTo(x, y) : cx.moveTo(x, y);
+    }
+    const near = 0.06 + 0.1 * (l % 5 === 0);
+    cx.strokeStyle = `rgba(174,183,194,${near})`; cx.lineWidth = (l % 5 === 0 ? 1.3 : 0.8) * dpr; cx.stroke();
+  }
+  // the scan beam
+  const g = cx.createLinearGradient(sx - 160 * dpr, 0, sx + 8 * dpr, 0);
+  g.addColorStop(0, "rgba(174,183,194,0)"); g.addColorStop(0.9, "rgba(174,183,194,0.10)"); g.addColorStop(1, "rgba(245,243,235,0.55)");
+  cx.fillStyle = g; cx.fillRect(sx - 160 * dpr, 0, 168 * dpr, H);
+  // the vein: lit where the scan has passed; fully lit from the drill screen on
+  const full = Math.min(1, Math.max(0, (p - 1.6) / 0.6));
+  const si = Math.round(scan * SAMPLES);
+  for (let s = 0; s <= SAMPLES; s++) lit[s] = Math.max(lit[s] * (1 - dt * 0.5), full, Math.abs(s - si) < 2 ? 1 : 0);
+  const vy = H * (0.55 + 0.12 * Math.sin(p * 0.9)) - (p % 1) * 0;
+  // one smooth line, coloured along its length by how recently the scan passed
+  const path = new Path2D();
+  for (let s = 0; s <= SAMPLES; s++) { const x = s / SAMPLES * W, y = vy + (vein(s / SAMPLES, t) - 0.5) * H * 0.7; s ? path.lineTo(x, y) : path.moveTo(x, y); }
+  const grad = (a, b, c) => { const g2 = cx.createLinearGradient(0, 0, W, 0); for (let s = 0; s <= SAMPLES; s += 3) g2.addColorStop(s / SAMPLES, `rgba(${a},${b + c * lit[s]})`); return g2; };
+  cx.lineCap = "round"; cx.lineJoin = "round";
+  cx.strokeStyle = grad("183,116,29", 0.1, 0.35); cx.lineWidth = 14 * dpr; cx.stroke(path);
+  cx.strokeStyle = grad("244,187,85", 0.1, 0.9); cx.lineWidth = 4 * dpr; cx.stroke(path);
+  cx.strokeStyle = grad("255,246,214", 0, 0.8); cx.lineWidth = 1.2 * dpr; cx.stroke(path);
+  // HUD: corners, depth, era, a ruler
+  cx.strokeStyle = "rgba(174,183,194,0.45)"; cx.lineWidth = 1 * dpr;
+  const m = 22 * dpr, L = 26 * dpr;
+  [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, a, b]) => { cx.beginPath(); cx.moveTo(x, y + b * L); cx.lineTo(x, y); cx.lineTo(x + a * L, y); cx.stroke(); });
+  const depth = Math.round(p * 1240);
+  let era = ERAS[0][1]; ERAS.forEach(([at, n]) => { if (p >= at) era = n; });
+  cx.font = `${11 * dpr}px Plex, monospace`; cx.fillStyle = "rgba(174,183,194,0.85)";
+  cx.textAlign = "right";
+  cx.fillText(`DEPTH  −${String(depth).padStart(4, "0")} M`, W - m - 6 * dpr, H - m - 30 * dpr);
+  cx.fillStyle = "rgba(244,187,85,0.95)";
+  cx.fillText(era, W - m - 6 * dpr, H - m - 12 * dpr);
+  cx.textAlign = "left"; cx.fillStyle = "rgba(174,183,194,0.5)";
+  for (let i = 0; i < 12; i++) {
+    const y = ((i * H / 10 - lift * 0.6) % H + H) % H;
+    cx.fillRect(m, y, (i % 2 ? 6 : 14) * dpr, 1 * dpr);
+  }
+  // the pointer is a scanner reticle
+  const [mx, my] = LAB.mouse;
+  cx.strokeStyle = "rgba(245,243,235,0.35)"; cx.beginPath(); cx.arc(mx * W, my * H, 26 * dpr, 0, Math.PI * 2); cx.stroke();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

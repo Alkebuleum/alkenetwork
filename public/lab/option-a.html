@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · A · Signal</title>
+<link rel="stylesheet" href="/lab/lab.css">
+</head>
+<body data-opt="a">
+<script src="/lab/lab.js"></script>
+<script>
+// A · Signal: one cloud of points re-forms per screen: vein → lattice → drill → globe → layers → one line.
+const cv = document.getElementById("scene"), cx = cv.getContext("2d");
+const N = innerWidth < 720 ? 1400 : 2600;
+const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+const GOLD = [0.85, 0.12, 0.3, 0.18, 0.22, 1];
+const TAU = Math.PI * 2;
+function shape(s, i, t) {
+  const u = i / N;
+  switch (s) {
+    case 0: { // a vein flowing across
+      const x = (((u + t * 0.02) % 1) * 3.2) - 1.6;
+      const y = 0.32 * Math.sin(x * 2.1 + 0.6) + 0.12 * Math.sin(x * 5.3) - 0.05;
+      const w = 0.05 * (0.6 + 0.4 * Math.sin(x * 3.1)) ;
+      return [x, y + (rnd(i, 1) - 0.5) * w, (rnd(i, 2) - 0.5) * 0.25];
+    }
+    case 1: { // a lattice (post-quantum security is built on lattices)
+      const g = 11, k = i % (g * g * g), a = k % g, b = Math.floor(k / g) % g, c = Math.floor(k / g / g);
+      const j = (rnd(i, 3) - 0.5) * 0.012;
+      return [(a / (g - 1) - 0.5) * 1.5 + j, (b / (g - 1) - 0.5) * 1.5 + j, (c / (g - 1) - 0.5) * 1.5];
+    }
+    case 2: { // the drill: a helix descending
+      const a = u * TAU * 16 + t * 1.6, rr = 0.32 * (1 - u * 0.55) + (rnd(i, 4) - 0.5) * 0.03;
+      return [Math.cos(a) * rr, 1.2 - u * 2.3, Math.sin(a) * rr];
+    }
+    case 3: { // the next billion: a globe
+      const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), th = i * 2.399963;
+      return [Math.cos(th) * r * 0.95, y * 0.95, Math.sin(th) * r * 0.95];
+    }
+    case 4: { // three layers: live, in development, planned
+      const L = i % 3, a = rnd(i, 5) * 2 - 1, b = rnd(i, 6) * 2 - 1;
+      return [a * 1.3, 0.55 - L * 0.55 + 0.02 * Math.sin(a * 6 + t), b * 0.7];
+    }
+    default: { // one bright line to the invitation
+      const x = u * 2.8 - 1.4;
+      return [x, 0.04 * Math.sin(x * 3 + t * 0.8) + (rnd(i, 7) - 0.5) * 0.012, (rnd(i, 8) - 0.5) * 0.05];
+    }
+  }
+}
+const sm = (x) => x * x * (3 - 2 * x);
+function frame(ms) {
+  const t = LAB.reduced ? 0 : ms / 1000, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== innerWidth * dpr) { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+  const W = cv.width, H = cv.height, S = Math.min(W, H) * 0.42;
+  cx.globalCompositeOperation = "source-over";
+  cx.fillStyle = "rgba(11,14,20,0.32)"; cx.fillRect(0, 0, W, H);
+  cx.globalCompositeOperation = "lighter";
+  const p = LAB.pos, s0 = Math.floor(p), s1 = Math.min(5, s0 + 1), f = sm(p - s0);
+  // the vein, the layers and the last line hold still; the lattice, drill and globe turn
+  const SPIN = [0, 1, 1, 1, 0.25, 0];
+  const spin = SPIN[s0] + (SPIN[s1] - SPIN[s0]) * f;
+  const rot = (t * 0.25 + (LAB.mouse[0] - 0.5) * 0.8) * spin, tilt = (0.35 + (LAB.mouse[1] - 0.5) * 0.4) * spin;
+  const side = (s) => (innerWidth < 720 || s === 0 || s === 5 ? 0.5 : (s % 2 ? 0.3 : 0.7));
+  const ox = W * (side(s0) + (side(s1) - side(s0)) * f), oy = H * 0.52;
+  const gl0 = GOLD[s0], gl1 = GOLD[s1];
+  for (let i = 0; i < N; i++) {
+    const a = shape(s0, i, t), b = shape(s1, i, t);
+    let x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f;
+    const c = Math.cos(rot), sn = Math.sin(rot);
+    [x, z] = [x * c - z * sn, x * sn + z * c];
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+    [y, z] = [y * ct - z * st, y * st + z * ct];
+    const k = 2.6 / (2.6 + z), px = ox + x * S * k, py = oy - y * S * k;
+    const gold = rnd(i, 9) < gl0 + (gl1 - gl0) * f;
+    const al = Math.max(0.12, Math.min(1, 0.85 - z * 0.4));
+    cx.fillStyle = gold ? `rgba(244,187,85,${al})` : `rgba(174,183,194,${al * 0.45})`;
+    const sz = (gold ? 1.9 : 1.3) * dpr * k;
+    cx.fillRect(px, py, sz, sz);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
