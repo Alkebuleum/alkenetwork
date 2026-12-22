@@ -90,7 +90,7 @@ export function mountMelt() {
       // phones: along under the word to its left, down the left margin (the words below are moved right
       // to make room, .ah-sub / .ah-phone in site.css), then into the app at the drill card
       y0 = base + 14; x0 = right - 4; x1 = left + 3;
-      pts = route([[x0, y0], [x1, y0], [x1, into], [sx + 30, into]], 22);
+      pts = route([[x0, y0], [x1, y0], [x1, into], [sx + 30, into]], 70);
     }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -138,7 +138,11 @@ export function mountMelt() {
         const [x, y] = pathAt(f.s), [x2, y2] = pathAt(Math.min(1, f.s + 0.002));
         const dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1;
         const band = (stream.wide ? 5 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 0.4) : 3 + 1.4 * Math.sin(f.s * stream.len * 0.025 - t * 0.4)) * (1 + m * 1.2);
-        dot(x - (dy / l) * f.off * band, y + (dx / l) * f.off * band, f.gold, 0.55 + 0.45 * f.k);
+        // the stream wanders like the vein: a slow curve across its path, still at both ends
+        const px = f.s * stream.len, env = Math.sqrt(Math.sin(Math.PI * f.s));
+        const bend = (stream.wide ? 16 : 7) * env * (0.7 * Math.sin(px * 0.011 + 0.6 + t * 0.12) + 0.3 * Math.sin(px * 0.029 - t * 0.09));
+        const o = f.off * band + bend;
+        dot(x - (dy / l) * o, y + (dx / l) * o, f.gold, 0.55 + 0.45 * f.k);
       }
       glow *= 1 - dt * 0.6;
       cx.globalCompositeOperation = "source-over";
