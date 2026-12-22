@@ -400,97 +400,97 @@ window.addEventListener("pageshow", (e) => {
   }
 }
 
-/* ---------- Below the surface (Midnight & Gold, 22 Dec 2026) ----------
-   Art wakes when it scrolls into view and sleeps off screen; a visitor can pause the motion
-   (remembered), and reduced-motion visitors get stills. The gauge tells people they are going
-   deeper, from the live network toward its post-quantum era. Nothing here is a game: no clues,
-   no scores, no rewards. */
+/* ---------- Signal: the story below the series (owner's pick, 22 Dec 2026) ----------
+   One cloud of points re-forms per screen: a vein, a lattice (post-quantum security is built on
+   lattices), a drill, a globe for the next billion, three layers for the roadmap; the closing
+   sign-up gets one bright line. Draws only while on screen; reduced motion gets stills. */
 {
-  const root = document.documentElement;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const toggle = document.querySelector(".motion-toggle");
-  const setStill = (on) => {
-    root.classList.toggle("still", on);
-    if (toggle) { toggle.setAttribute("aria-pressed", on ? "true" : "false"); toggle.textContent = on ? "Play motion" : "Pause motion"; }
-  };
-  if (reduced) { root.classList.add("still"); if (toggle) toggle.hidden = true; }
-  else {
-    try { setStill(localStorage.getItem("alke-still") === "1"); } catch { /* private mode */ }
-    toggle?.addEventListener("click", () => {
-      const on = !root.classList.contains("still");
-      setStill(on);
-      try { localStorage.setItem("alke-still", on ? "1" : "0"); } catch { /* private mode */ }
-    });
-  }
-
-  const deep = [...document.querySelectorAll(".deep")];
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      e.target.classList.toggle("on", e.isIntersecting);
-      if (e.isIntersecting && e.intersectionRatio > 0.2) e.target.classList.add("seen");
-    }), { threshold: [0, 0.2, 0.5] });
-    deep.forEach((d) => io.observe(d));
-  } else deep.forEach((d) => d.classList.add("on", "seen"));
-
-  // The depth gauge.
-  const gauge = document.querySelector(".gauge");
-  const start = document.getElementById("below"), end = document.getElementById("join");
-  if (gauge && start && end) {
-    const marks = [...gauge.querySelectorAll("li")].map((li) => [li, document.getElementById(li.dataset.at)]);
-    let raf = 0;
-    const tick = () => {
-      raf = 0;
-      const vh = innerHeight, a = start.getBoundingClientRect().top - vh * 0.6, b = end.getBoundingClientRect().top - vh * 0.6;
-      const show = a < 0 && end.getBoundingClientRect().bottom > vh * 0.3;
-      gauge.classList.toggle("show", show);
-      const p = Math.min(1, Math.max(0, -a / (b - a || 1)));
-      gauge.style.setProperty("--depth", (p * 100).toFixed(1) + "%");
-      let cur = marks[0][0];
-      marks.forEach(([li, el]) => { if (el && el.getBoundingClientRect().top < vh * 0.5) cur = li; });
-      marks.forEach(([li]) => li.classList.toggle("now", li === cur));
-    };
-    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
-    addEventListener("resize", tick);
-    tick();
-  }
-
-  // Look closer: the lens sits on the chosen stop; on a computer it also follows the pointer.
-  const lc = document.querySelector(".lc");
-  if (lc) {
-    const lens = lc.querySelector(".lc-lens"), zoom = lc.querySelector(".lc-zoom");
-    const stops = [...lc.querySelectorAll(".lc-stop")];
-    const cards = [...document.querySelectorAll(".deep-how .step[data-step]")];
-    const Z = 1.9;
-    const place = (x, y) => {
-      const r = lc.getBoundingClientRect(), L = lens.offsetWidth;
-      lens.style.left = x + "px"; lens.style.top = y + "px";
-      zoom.style.width = r.width + "px"; zoom.style.height = r.height + "px";
-      zoom.style.transform = `translate(${L / 2 - x * Z}px, ${L / 2 - y * Z}px) scale(${Z})`;
-    };
-    let active = 1;
-    const at = (n) => { const s = stops[n - 1]; return [s.offsetLeft, s.offsetTop]; };
-    const choose = (n, fromCard) => {
-      active = n;
-      stops.forEach((s) => s.setAttribute("aria-current", +s.dataset.step === n ? "step" : "false"));
-      cards.forEach((c) => c.classList.toggle("is-on", +c.dataset.step === n));
-      lc.classList.remove("free");
-      place(...at(n));
-      if (!fromCard && matchMedia("(max-width: 719px)").matches) document.getElementById("step" + n)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-    };
-    stops.forEach((s) => s.addEventListener("click", () => choose(+s.dataset.step)));
-    cards.forEach((c) => {
-      c.addEventListener("mouseenter", () => choose(+c.dataset.step, true));
-      c.addEventListener("focusin", () => choose(+c.dataset.step, true));
-    });
-    if (matchMedia("(hover: hover)").matches) {
-      lc.addEventListener("pointermove", (e) => {
-        const r = lc.getBoundingClientRect();
-        lc.classList.add("free");
-        place(e.clientX - r.left, e.clientY - r.top);
-      });
-      lc.addEventListener("pointerleave", () => choose(active, true));
+  const RMQ = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const sm = (x) => x * x * (3 - 2 * x);
+  const TAU = Math.PI * 2;
+  const GOLD = [0.85, 0.12, 0.3, 0.18, 0.22, 1];
+  const SPIN = [0, 1, 1, 1, 0.25, 0];
+  function shape(s, i, t, N) {
+    const u = i / N;
+    switch (s) {
+      case 0: { const x = (((u + t * 0.02) % 1) * 3.2) - 1.6; const y = 0.32 * Math.sin(x * 2.1 + 0.6) + 0.12 * Math.sin(x * 5.3) - 0.05;
+        return [x, y + (rnd(i, 1) - 0.5) * 0.05 * (0.6 + 0.4 * Math.sin(x * 3.1)), (rnd(i, 2) - 0.5) * 0.25]; }
+      case 1: { const g = 11, k = i % (g * g * g), a = k % g, b = Math.floor(k / g) % g, c = Math.floor(k / g / g), j = (rnd(i, 3) - 0.5) * 0.012;
+        return [(a / (g - 1) - 0.5) * 1.5 + j, (b / (g - 1) - 0.5) * 1.5 + j, (c / (g - 1) - 0.5) * 1.5]; }
+      case 2: { const a = u * TAU * 16 + t * 1.6, rr = 0.32 * (1 - u * 0.55) + (rnd(i, 4) - 0.5) * 0.03;
+        return [Math.cos(a) * rr, 1.2 - u * 2.3, Math.sin(a) * rr]; }
+      case 3: { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), th = i * 2.399963;
+        return [Math.cos(th) * r * 0.95, y * 0.95, Math.sin(th) * r * 0.95]; }
+      case 4: { const L = i % 3, a = rnd(i, 5) * 2 - 1, b = rnd(i, 6) * 2 - 1;
+        return [a * 1.3, 0.55 - L * 0.55 + 0.02 * Math.sin(a * 6 + t), b * 0.7]; }
+      default: { const x = u * 2.8 - 1.4;
+        return [x, 0.04 * Math.sin(x * 3 + t * 0.8) + (rnd(i, 7) - 0.5) * 0.012, (rnd(i, 8) - 0.5) * 0.05]; }
     }
-    addEventListener("resize", () => choose(active, true));
-    choose(1, true);
   }
+  const mouse = [0.5, 0.5];
+  addEventListener("pointermove", (e) => { mouse[0] = e.clientX / innerWidth; mouse[1] = e.clientY / innerHeight; }, { passive: true });
+
+  // one engine; getPos() says where in the story we are (0 … 5, fractional between screens)
+  function signal(cv, getPos, opts = {}) {
+    const cx = cv.getContext("2d");
+    if (!cx) return;
+    let on = false, raf = 0, lastPos = -1;
+    const draw = (ms) => {
+      raf = 0;
+      const phone = innerWidth < 720, N = opts.n || (phone ? 1300 : 2600);
+      const t = RMQ ? 0 : ms / 1000, dpr = Math.min(2, devicePixelRatio || 1);
+      const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const W = w, H = h, S = Math.min(W, H) * (opts.scale || 0.42);
+      cx.globalCompositeOperation = "source-over";
+      if (RMQ) cx.clearRect(0, 0, W, H);
+      cx.fillStyle = RMQ ? "rgba(11,14,20,1)" : "rgba(11,14,20,0.32)"; cx.fillRect(0, 0, W, H);
+      cx.globalCompositeOperation = "lighter";
+      const p = getPos(), s0 = Math.floor(p), s1 = Math.min(5, s0 + 1), f = sm(p - s0);
+      const spin = SPIN[s0] + (SPIN[s1] - SPIN[s0]) * f;
+      const rot = (t * 0.25 + (mouse[0] - 0.5) * 0.8) * spin, tilt = (0.35 + (mouse[1] - 0.5) * 0.4) * spin;
+      const side = (s) => (phone || s === 0 || s === 5 ? 0.5 : (s % 2 ? 0.3 : 0.7));
+      const ox = W * (side(s0) + (side(s1) - side(s0)) * f), oy = H * (phone && !opts.line ? 0.34 : 0.52);
+      const gl0 = GOLD[s0], gl1 = GOLD[s1];
+      const c = Math.cos(rot), sn = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+      for (let i = 0; i < N; i++) {
+        const a = shape(s0, i, t, N), b = s1 === s0 ? a : shape(s1, i, t, N);
+        let x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f;
+        [x, z] = [x * c - z * sn, x * sn + z * c];
+        [y, z] = [y * ct - z * st, y * st + z * ct];
+        const k = 2.6 / (2.6 + z), gold = rnd(i, 9) < gl0 + (gl1 - gl0) * f;
+        const al = Math.max(0.12, Math.min(1, 0.85 - z * 0.4));
+        cx.fillStyle = gold ? `rgba(244,187,85,${al})` : `rgba(174,183,194,${al * 0.45})`;
+        const sz = (gold ? 1.9 : 1.3) * dpr * k;
+        cx.fillRect(ox + x * S * k, oy - y * S * k, sz, sz);
+      }
+      lastPos = p;
+      if (on && !RMQ) raf = requestAnimationFrame(draw);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) kick(); }).observe(cv.parentElement);
+    else { on = true; kick(); }
+    if (RMQ) addEventListener("scroll", () => { if (on && Math.abs(getPos() - lastPos) > 0.02) kick(); }, { passive: true });
+    addEventListener("resize", kick);
+  }
+
+  const sig = document.getElementById("signal");
+  if (sig) {
+    const chs = [...sig.querySelectorAll(".sig-ch")];
+    let pos = 0, target = 0;
+    const read = () => {
+      const vh = innerHeight, first = chs[0].getBoundingClientRect().top, step = chs[1].getBoundingClientRect().top - first || vh;
+      target = Math.max(0, Math.min(chs.length - 1, -first / step));
+      let best = 0, bd = 1e9;
+      chs.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh / 2); if (d < bd) { bd = d; best = i; } });
+      chs.forEach((c, i) => c.classList.toggle("now", i === best));
+    };
+    addEventListener("scroll", read, { passive: true });
+    addEventListener("resize", read);
+    read();
+    signal(sig.querySelector(".sig-canvas"), () => (pos += (target - pos) * (RMQ ? 1 : 0.08)));
+  }
+  const end = document.querySelector(".sig-end .sig-line");
+  if (end) signal(end, () => 5, { line: true, scale: 0.5, n: innerWidth < 720 ? 700 : 1400 });
 }
