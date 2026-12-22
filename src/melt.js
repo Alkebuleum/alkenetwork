@@ -117,9 +117,9 @@ export function mountMelt() {
 
     // new drops: faster and bigger as it melts
     if (t > next && feet.length) {
-      next = t + (1.1 - m * 0.85) * (0.6 + Math.random() * 0.8);
+      next = t + (2.2 - m * 1.4) * (0.6 + Math.random() * 0.8);
       const x = feet[(Math.random() * feet.length) | 0];
-      drops.push({ id: (dropId += 37), x, L: 0, max: stream ? 30 : 34 + m * 70, w: 5 + m * 6 + Math.random() * 3, v: 14 + m * 30, free: false, y: 0, a: 1 });
+      drops.push({ id: (dropId += 37), x, L: 0, max: stream ? 30 : 34 + m * 70, w: 5 + m * 6 + Math.random() * 3, v: 6 + m * 10, free: false, y: 0, a: 1 });
     }
     // everything is drawn as points of light, like the story further down (src/main.js, Signal)
     cx.globalCompositeOperation = "lighter";
@@ -130,14 +130,14 @@ export function mountMelt() {
     // the stream: a band of points flowing along the path, wider and faster as it melts
     if (stream) {
       const want = Math.min(2400, Math.round(stream.len * (stream.wide ? 2 : 1.6)));
-      while (flow.length < want) flow.push({ s: Math.random(), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, sp: (70 + Math.random() * 70) / stream.len, gold: Math.random() < 0.85, k: Math.random() });
+      while (flow.length < want) flow.push({ s: Math.random(), off: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, sp: (16 + Math.random() * 14) / stream.len, gold: Math.random() < 0.85, k: Math.random() });
       if (flow.length > want) flow.length = want;
       for (const f of flow) {
-        f.s += f.sp * dt * (1 + m * 1.2);
+        f.s += f.sp * dt * (1 + m * 0.5);
         if (f.s >= 1) { f.s -= 1; if (f.gold && f.k < 0.12) { glow = Math.min(1, glow + 0.04); tell({ alke: "gold", n: 0.01 }); } }
         const [x, y] = pathAt(f.s), [x2, y2] = pathAt(Math.min(1, f.s + 0.002));
         const dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1;
-        const band = (stream.wide ? 5 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 1.3) : 3 + 1.4 * Math.sin(f.s * stream.len * 0.025 - t * 1.3)) * (1 + m * 1.2);
+        const band = (stream.wide ? 5 + 3 * Math.sin(f.s * stream.len * 0.02 - t * 0.4) : 3 + 1.4 * Math.sin(f.s * stream.len * 0.025 - t * 0.4)) * (1 + m * 1.2);
         dot(x - (dy / l) * f.off * band, y + (dx / l) * f.off * band, f.gold, 0.55 + 0.45 * f.k);
       }
       glow *= 1 - dt * 0.6;
@@ -161,7 +161,7 @@ export function mountMelt() {
           dot(d.x + (hash(d.id + j, 2) * 2 - 1) * hw, top + u * d.L, hash(d.id + j, 3) < 0.9, 0.7 + 0.3 * hash(d.id + j, 4));
         }
       } else {
-        d.fall += 900 * dt; d.y += d.fall * dt;
+        d.fall += 260 * dt; d.y += d.fall * dt;
         const end = stream ? stream.y0 : top + d.max + 90 + m * 120;
         if (stream && d.y >= end) { drops.splice(i, 1); continue; }
         if (!stream) d.a -= dt * 1.4;
