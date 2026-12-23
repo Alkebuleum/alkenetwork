@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- alke.network's copy of the app's Kedo robot (nuru_ai assets/kedo/robot), for the
+     Kedo chapter; pause / resume here also stop and start his 3D drawing.
+     Kedo, the robot (Kedo-brand-pack/robot), for the app's Kedo chat.
+     The app drives him with kedoCmd({...}): from a phone's web view through
+     evaluateJavascript, from the web build's iframe through postMessage.
+     He never uses the device's voice here: his replies run silently. -->
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; color-scheme: dark; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+</style>
+</head><body>
+<canvas id="robot" role="img" aria-label="Kedo"></canvas>
+<script src="three.min.js"></script>
+<script src="kedo-presenter.js"></script>
+<script src="kedo-robot.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var robot = KedoRobot.create(document.getElementById('robot'), {
+    framing: q.get('framing') || 'presenter', shell: 'charcoal', rest: true, speech: false
+  });
+  var kedo = robot.kedo, awake = false, state = 'idle';
+  function wake() { if (!awake) { awake = true; kedo.wake(); } }
+  window.kedoCmd = function (c) {
+    if (typeof c === 'string') { try { c = JSON.parse(c); } catch (e) { return; } }
+    if (!c || typeof c !== 'object') return;
+    if (c.wake) wake();
+    if (c.framing) robot.setFraming(c.framing);
+    if (c.state && c.state !== state) {
+      state = c.state;
+      if (awake) kedo.setState(state === 'speaking' ? 'idle' : state);
+    }
+    if (c.emotion) kedo.setEmotion(c.emotion, c.intensity || 1, c.hold || 1600);
+    if (c.say && awake) {
+      kedo.speak(String(c.say).slice(0, 400), { voice: false }).then(function (r) {
+        if (!r || !r.interrupted) kedo.setState(state === 'speaking' ? 'idle' : state);
+      });
+    }
+    if (c.stop) kedo.stopSpeaking();
+    if (c.wave) robot.wave();
+    if (c.pause) { kedo.pause(); robot.sleep(); }
+    if (c.resume) { robot.start(); kedo.resume(); }
+  };
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.kedo) window.kedoCmd(e.data.kedo);
+  });
+  // A tap: he looks at it and waves.
+  document.addEventListener('pointerdown', function (e) {
+    var r = document.body.getBoundingClientRect();
+    robot.pointer((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1));
+    if (awake) robot.wave();
+  });
+  if (q.get('wake') !== '0') setTimeout(wake, 350);
+})();
+</script>
+</body></html>

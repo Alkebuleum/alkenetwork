@@ -719,7 +719,13 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
 .sig-kedo { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; padding: 6px 18px 6px 6px; border-radius: 999px; background: rgba(27, 33, 43, 0.85); border: 1px solid rgba(174, 183, 194, 0.18); font-size: 15px; }
 .sig-kedo .kedo-face { width: 48px; height: 48px; }
 .sig-ch.right .sig-one, .sig-ch.right .sig-more { margin-left: auto; }
+/* Kedo in 3D (public/kedo-robot, the app's robot): beside the words, over the points */
+#kedo > .sig-robot { position: absolute; left: 30vw; top: 44%; width: min(38vw, 540px); -webkit-mask-image: linear-gradient(#000 62%, transparent 92%); mask-image: linear-gradient(#000 62%, transparent 92%); max-width: none; height: min(80vh, 720px); transform: translate(-50%, -50%); opacity: 0; transition: opacity 900ms var(--alke-ease); cursor: pointer; }
+#kedo > .sig-robot.on { opacity: 1; }
+.sig-robot iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; color-scheme: dark; pointer-events: none; }
+#kedo > div:last-child { position: relative; z-index: 1; }
 @media (max-width: 719px) {
+  #kedo > .sig-robot { left: 50%; top: 30%; width: 92vw; height: 46vh; }
   /* phones: the points sit in the top half, the words at the bottom */
   .sig-ch, .sig-ch.right { align-items: flex-end; justify-content: flex-start; text-align: left; padding: 12vh 22px 16vh; }
   .sig-ch.right .sig-one, .sig-ch.right .sig-more { margin-left: 0; }

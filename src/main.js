@@ -4,6 +4,7 @@ import { mountLattice, symbolCells } from "./vendor/lattice.js";
 import { setupMenu } from "./menu.js";
 import { mountKedo } from "./kedo-face.js";
 import { mountMelt } from "./melt.js";
+import { mountKedoRobot } from "./kedo-robot-section.js";
 
 /* ============ ALKÉ Network site ============
    alke.network is the welcome page for the ALKÉ web app. A visitor enters
@@ -321,6 +322,7 @@ function heroShimmer(hero, base, layout) {
 /* ---------- Kedo ----------
    His live face in the hero card and the Kedo section (src/kedo-face.js). He never speaks here. */
 mountKedo(Array.from(document.querySelectorAll("canvas[data-kedo]")));
+mountKedoRobot();
 
 /* ---------- Menu sheet on phones and tablets ---------- */
 setupMenu();
