@@ -708,6 +708,7 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
 .sig-lbl { font: 500 11px/1.3 var(--alke-font-mono); letter-spacing: 0.32em; text-transform: uppercase; color: #AEB7C2; margin: 0 0 18px; }
 .sig-h { font-family: "Oswald", "Space Grotesk", sans-serif; font-weight: 700; font-size: clamp(64px, 11vw, 168px); line-height: 0.92; letter-spacing: -0.012em; color: #F5F3EB; margin: 0; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.7); text-wrap: balance; }
 .sig-one { font-size: clamp(18px, 1.8vw, 24px); line-height: 1.4; color: #D9DEE4; margin: 20px 0 0; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.85); }
+.sig-more { max-width: 34em; margin: 14px 0 0; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: #AEB7C2; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9); }
 .sig-fine { margin-top: 14px; font-size: 14px; color: #AEB7C2; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9); }
 .sig-fine a, .sig-ghost { color: #F5F3EB; }
 .sig-ghost { display: inline-block; margin-top: 28px; padding: 14px 24px; border-radius: 999px; border: 1px solid rgba(245, 243, 235, 0.35); text-decoration: none; font-weight: 500; background: rgba(11, 14, 20, 0.5); transition: border-color var(--alke-fast) var(--alke-ease); }
@@ -717,11 +718,11 @@ footer { border-top: 1px solid rgba(255, 255, 255, 0.05); background: linear-gra
 .sig-road span.live { border-color: #F4BB55; color: #F4BB55; }
 .sig-kedo { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; padding: 6px 18px 6px 6px; border-radius: 999px; background: rgba(27, 33, 43, 0.85); border: 1px solid rgba(174, 183, 194, 0.18); font-size: 15px; }
 .sig-kedo .kedo-face { width: 48px; height: 48px; }
-.sig-ch.right .sig-one { margin-left: auto; }
+.sig-ch.right .sig-one, .sig-ch.right .sig-more { margin-left: auto; }
 @media (max-width: 719px) {
   /* phones: the points sit in the top half, the words at the bottom */
   .sig-ch, .sig-ch.right { align-items: flex-end; justify-content: flex-start; text-align: left; padding: 12vh 22px 16vh; }
-  .sig-ch.right .sig-one { margin-left: 0; }
+  .sig-ch.right .sig-one, .sig-ch.right .sig-more { margin-left: 0; }
 }
 /* the closing: one bright line to the sign-up */
 .sig-end { position: relative; overflow: hidden; background: #0B0E14; }
